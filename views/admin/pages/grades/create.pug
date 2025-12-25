@@ -1,0 +1,36 @@
+extends ../../layout/default1.pug
+
+block content
+  .pagetitle
+    h2 Thêm Lớp học
+
+  section.section
+    .row.justify-content-center
+      .col-lg-6
+        .card
+          .card-body
+            h5.card-title Thêm lớp học mới
+            form(
+              action=`${prefixadmin}/grades/create`,
+              method="POST"
+            )            
+              
+              .col-12
+                label.form-label(for="gradeName") Tên lớp
+                input.form-control(type="text", name="gradeName", id="gradeName", required)
+              
+              .col-12
+                label.form-label(for="description") Mô tả
+                textarea.form-control(name="description", id="description", rows="3")
+
+              
+              .col-12
+                label.form-label(for="deleted") Trạng thái
+                select.form-select(name="deleted", id="deleted")
+                  option(value="false" selected) Hoạt động
+                  option(value="true") Đã xóa
+
+              
+              .col-12.text-center.mt-3
+                button.btn.btn-primary.me-2(type="submit") Thêm
+                a.btn.btn-secondary(href=`${prefixadmin}/grades`) Hủy

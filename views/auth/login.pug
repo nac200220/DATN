@@ -1,0 +1,74 @@
+doctype html
+html(lang="vi")
+  head
+    meta(charset="utf-8")
+    meta(name="viewport", content="width=device-width, initial-scale=1.0")
+    title= title || "Đăng nhập"
+    link(
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    )
+    style.
+      body {
+        background: linear-gradient(135deg, #4e73df, #1cc88a);
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      }
+      .card {
+        border: none;
+        border-radius: 1rem;
+      }
+      .card-body {
+        padding: 2rem;
+      }
+      .form-control {
+        border-radius: 0.5rem;
+      }
+      .btn-primary {
+        background-color: #4e73df;
+        border-color: #4e73df;
+        font-weight: 600;
+        border-radius: 0.5rem;
+        transition: all 0.3s;
+      }
+      .btn-primary:hover {
+        background-color: #375ac3;
+      }
+      .login-header {
+        font-weight: 700;
+        color: #4e73df;
+      }
+      .form-label {
+        font-weight: 500;
+      }
+
+  body.d-flex.justify-content-center.align-items-center(style="height: 100vh;")
+    .card.shadow-lg(style="width: 500px; background-color: #fff;")
+      .card-body
+        h3.text-center.mb-4.login-header Đăng nhập hệ thống
+        if error
+          .alert.alert-danger.text-center= error
+        form(method="POST", action="/login")
+          .mb-3
+            label.form-label(for="username") Tên đăng nhập
+            input.form-control(type="text", id="username", name="username", required, placeholder="Nhập tên đăng nhập")
+          .mb-3
+            label.form-label(for="password") Mật khẩu
+            input.form-control(type="password", id="password", name="password", required, placeholder="Nhập mật khẩu")
+          button.btn.btn-primary.w-100.mt-3(type="submit")
+            i.bi.bi-box-arrow-in-right.me-1
+            |  Đăng nhập
+        .text-center.mt-3
+          small.text-muted
+            | Chưa có tài khoản? 
+            a.text-primary(href="/register") Tạo tài khoản
+        .text-center.mt-3
+          small.text-muted &copy; 2025 Hệ thống thi trực tuyến
+          
+    script.
+      history.pushState(null, null, location.href);
+      window.onpopstate = function () {
+        history.go(1);
+      }
+    script(src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js")
+    script(src="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.js")
+    

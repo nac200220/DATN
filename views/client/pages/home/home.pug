@@ -1,0 +1,44 @@
+extends ../../layout/default.pug
+
+block banner
+
+  .container-fluid.bg-primary.text-white.py-5.mb-5
+    .container.py-5.text-center
+      h1.display-3.animated.fadeInDown Hệ thống thi trực tuyến
+      p.lead.mt-3.animated.fadeInUp Luyện – Thi mọi lúc, mọi nơi.  
+      a.btn.btn-light.btn-lg.rounded-pill.mt-4(href='/client/subjects')
+        i.bi.bi-book.me-2
+        | Bắt đầu luyện thi ngay
+
+block content
+
+  .container-xxl.py-5
+    .container
+      h2.text-center.text-primary.mb-5 Các tính năng nổi bật
+      .row.g-4
+        .col-lg-4.col-md-6.text-center
+          .bg-white.rounded-4.shadow-lg.p-4.h-100
+            i.bi.bi-journal-check.display-4.text-primary.mb-3
+            h5.fw-semibold Làm bài thi mọi lúc
+            p.text-muted Dễ dàng tham gia các bài kiểm tra trực tuyến mọi thời điểm, trên mọi thiết bị.
+
+        .col-lg-4.col-md-6.text-center
+          .bg-white.rounded-4.shadow-lg.p-4.h-100
+            i.bi.bi-bar-chart-line.display-4.text-primary.mb-3
+            h5.fw-semibold Thống kê kết quả chi tiết
+            p.text-muted Xem lại điểm, thời gian làm, và các câu đúng sai của từng bài thi.
+
+        .col-lg-4.col-md-6.text-center
+          .bg-white.rounded-4.shadow-lg.p-4.h-100
+            i.bi.bi-people.display-4.text-primary.mb-3
+            h5.fw-semibold Học theo lớp & môn
+            p.text-muted Lựa chọn lớp học, truy cập các môn phù hợp để ôn luyện hiệu quả.
+
+
+  .container-fluid.bg-light.py-5.mt-5
+    .container.text-center
+      h3.text-dark.mb-3 Sẵn sàng bắt đầu chưa?
+      p.text-muted Cùng khám phá các môn học và bài thi phù hợp với bạn.
+      a.btn.btn-primary.btn-lg.rounded-pill.mt-3(href='/client/subjects')
+        i.bi.bi-arrow-right-circle.me-2
+        | Khám phá ngay

@@ -1,0 +1,29 @@
+extends ../../layout/default2.pug
+
+block page-title
+  h2.text-primary.bi.bi-journal-text Sửa Bài Học
+
+block content
+  form(action=`/admin/lessons/edit/${lesson._id}` method="POST")
+    .mb-3
+      label.form-label Lớp - Môn
+      select.form-select(name="gradeSubjectId" required)
+        option(value="") Chọn lớp - môn
+        each item in gradeSubjects
+          - var gradeName = item.gradeId ? item.gradeId.gradeName : '—'
+          - var subjectName = item.subjectId ? item.subjectId.subjectName : '—'
+          option(
+            value=item._id 
+            selected=(item._id.toString() === lesson.gradeSubjectId.toString())
+          ) #{gradeName} - #{subjectName}
+
+    .mb-3
+      label.form-label Tên bài học
+      input.form-control(type="text" name="name" value=lesson.name required)
+
+    .mb-3
+      label.form-label Ghi chú
+      input.form-control(type="text" name="description" value=lesson.description)
+
+    button.btn.btn-primary(type="submit") Lưu
+    a.btn.btn-secondary.ms-2(href="/admin/lessons") Quay lại

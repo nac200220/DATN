@@ -1,0 +1,147 @@
+extends ../../layout/default2.pug
+
+block page-title
+  h2 ✏️ Sửa câu hỏi
+
+block content
+  form(action=`${prefixadmin}/questions/edit/${question._id}?_method=PATCH`, method="POST")
+    
+    .mb-3
+      label(for="gradeSubjectId") Lớp - Môn
+      select.form-select#gradeSubjectId(name="gradeSubjectId" required)
+        option(value="") Chọn lớp - môn
+        each gs in gradeSubjects
+          - const subjectName = gs.subjectId ? gs.subjectId.subjectName : 'Không rõ'
+          - const gradeName = gs.gradeId ? gs.gradeId.gradeName : 'Không rõ'
+          if gs._id.toString() === question.gradeSubjectId.toString()
+            option(value=gs._id selected)= `${subjectName} - ${gradeName}`
+          else
+            option(value=gs._id)= `${subjectName} - ${gradeName}`
+
+
+    .mb-3
+      label(for="questionText") Nội dung câu hỏi
+      textarea.form-control(name="questionText" rows="3" required)= question.questionText
+
+
+    .mb-3
+      label(for="questionType") Loại câu hỏi
+      select.form-select#questionType(name="questionType" required)
+        option(value="multiple_choice" selected=question.questionType==="multiple_choice") Trắc nghiệm
+        option(value="true_false" selected=question.questionType==="true_false") Đúng / Sai
+        option(value="short_answer" selected=question.questionType==="short_answer") Trả lời ngắn
+
+
+    .mc-options(style=`display: ${question.questionType === 'multiple_choice' ? 'block' : 'none'}`)
+      h5.mt-3.mb-2.text-primary Đáp án trắc nghiệm
+      each opt, idx in ['A','B','C','D']
+        .mb-2
+          label Đáp án #{opt}
+          input.form-control(type="text", name=`option${opt}`, value=(question.options && question.options[idx] ? question.options[idx].text : ''))
+      .mb-3
+        label(for="correctAnswer") Đáp án đúng
+        input.form-control(type="text" name="correctAnswerMC" value=question.correctAnswer placeholder="Nhập A, B, C hoặc D")
+
+
+    .tf-options(style=`display: ${question.questionType === 'true_false' ? 'block' : 'none'}`)
+      h5.mt-3.mb-2.text-primary Các mệnh đề đúng/sai
+      each sub, idx in [0,1,2,3]
+        .row.mb-2
+          .col-md-8
+            input.form-control(
+              type="text",
+              name=`subQuestionText${idx}`,
+              placeholder=`Mệnh đề ${idx + 1}`,
+              value=(question.subQuestions && question.subQuestions[idx] ? question.subQuestions[idx].text : '')
+            )
+          .col-md-4
+            select.form-select(name=`subQuestionIsTrue${idx}`)
+              option(
+                value="true"
+                selected=(question.subQuestions && question.subQuestions[idx] && question.subQuestions[idx].isTrue === true)
+              ) Đúng
+              option(
+                value="false"
+                selected=(question.subQuestions && question.subQuestions[idx] && question.subQuestions[idx].isTrue === false)
+              ) Sai
+
+
+    .short-options(style=`display: ${question.questionType === 'short_answer' ? 'block' : 'none'}`)
+      h5.mt-3.mb-2.text-primary Đáp án
+      input.form-control(type="text" name="correctAnswerSA" value=question.correctAnswer placeholder="Nhập đáp án ngắn")
+
+
+    .mb-3
+      label(for="lessonId") Bài học
+      select.form-select#lessonId(name="lessonId" required)
+        option(value="") Chọn bài học
+
+
+    .mb-3
+      label(for="mucDo") Mức độ
+      select.form-select(name="mucDo" required)
+        option(value="Nhận biết" selected=question.mucDo==="Nhận biết") Nhận biết
+        option(value="Thông hiểu" selected=question.mucDo==="Thông hiểu") Thông hiểu
+        option(value="Vận dụng" selected=question.mucDo==="Vận dụng") Vận dụng
+        option(value="Vận dụng cao" selected=question.mucDo==="Vận dụng cao") Vận dụng cao
+
+    .mb-3
+      label(for="score") Điểm
+      input.form-control(type="number" name="score" value=question.score min="0.5" step="0.5")
+
+    .mb-3
+      label(for="tags") Thẻ chủ đề
+      input.form-control(type="text" name="tags" value=question.tags.join(', '))
+    .mb-3
+      label(for="packageLevel") Gói câu hỏi
+      select.form-select(name="packageLevel" required)
+        option(value="free" selected=question.packageLevel==="free") Free
+        option(value="pro" selected=question.packageLevel==="pro") Pro
+        option(value="vip" selected=question.packageLevel==="vip") VIP
+
+    button.btn.btn-primary(type="submit") 💾 Cập nhật
+    a.btn.btn-secondary.ms-2(href=`${prefixadmin}/questions`) Hủy
+
+  script.
+    const typeSelect = document.getElementById('questionType');
+    const mcOptions = document.querySelector('.mc-options');
+    const tfOptions = document.querySelector('.tf-options');
+    const shortOptions = document.querySelector('.short-options');
+    const gradeSubjectSelect = document.getElementById('gradeSubjectId');
+    const lessonSelect = document.getElementById('lessonId');
+
+    const selectedLessonId = "#{question.lessonId ? question.lessonId.toString() : ''}";
+
+    function toggleOptions() {
+      mcOptions.style.display = typeSelect.value === 'multiple_choice' ? 'block' : 'none';
+      tfOptions.style.display = typeSelect.value === 'true_false' ? 'block' : 'none';
+      shortOptions.style.display = typeSelect.value === 'short_answer' ? 'block' : 'none';
+    }
+    typeSelect.addEventListener('change', toggleOptions);
+    toggleOptions();
+
+    async function loadLessons(gradeSubjectId, selectedId=null) {
+      lessonSelect.innerHTML = '<option value="">Chọn bài học</option>';
+      if (!gradeSubjectId) return;
+      try {
+        const res = await fetch(`/admin/lessons/${gradeSubjectId}`);
+        const lessons = await res.json();
+        lessons.forEach(lesson => {
+          const option = document.createElement('option');
+          option.value = lesson._id;
+          option.textContent = lesson.name || 'Không rõ';
+          if (selectedId && lesson._id === selectedId) option.selected = true;
+          lessonSelect.appendChild(option);
+        });
+      } catch(err) {
+        console.error('Lỗi khi lấy bài học:', err);
+      }
+    }
+
+    if (gradeSubjectSelect.value) {
+      loadLessons(gradeSubjectSelect.value, selectedLessonId);
+    }
+
+    gradeSubjectSelect.addEventListener('change', function() {
+      loadLessons(this.value);
+    });

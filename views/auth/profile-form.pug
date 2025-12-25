@@ -1,0 +1,49 @@
+if error
+  .alert.alert-danger.text-center= error
+
+form(method="POST" action=action enctype="multipart/form-data")
+  .mb-3
+    label.form-label Họ và tên
+    input.form-control(type="text" name="fullName" value=user.fullName required)
+
+  .mb-3
+    label.form-label Email
+    input.form-control(type="email" name="email" value=user.email required)
+
+  if user.role === 'student'
+    .mb-3
+      label.form-label Lớp
+      input.form-control(
+        type="text"
+        value=(user.gradeId && user.gradeId.gradeName ? user.gradeId.gradeName : '—')
+        disabled
+      )
+  if user.role === 'student'
+    .mb-3
+      label.form-label Gói
+      input.form-control(
+        type="text"
+        value=(user.plan ? user.plan : '—')
+        disabled
+      )
+
+  .mb-3
+    label.form-label Mật khẩu mới
+    .input-group
+      input.form-control(type="password" name="password" placeholder="Để trống nếu không đổi")
+      span.input-group-text(onclick="togglePassword(this)")
+        i.bi.bi-eye
+
+  .mb-3
+    label.form-label Ngày sinh
+    input.form-control(type="date" name="birthDate" value=(user.birthDate ? user.birthDate.toISOString().slice(0,10) : ""))
+
+  .mb-3
+    label.form-label Địa chỉ
+    input.form-control(type="text" name="address" value=user.address)
+
+  .mb-3
+    label.form-label Ảnh đại diện
+    input.form-control(type="file" name="faceImage" accept="image/*")
+
+  button.btn.btn-primary.w-100(type="submit") Cập nhật

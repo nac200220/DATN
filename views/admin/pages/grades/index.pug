@@ -1,0 +1,121 @@
+extends ../../layout/default2.pug
+
+block page-title
+  h2.text-primary
+    i.bi.bi-people.me-2
+    | Danh sách Lớp học
+
+block content
+  a.btn.btn-success.mb-3(href=`${prefixadmin}/grades/create`)
+    i.bi.bi-file-earmark-text.me-1
+    | Thêm Lớp học
+
+  form(method="GET")
+    .card.mb-4.shadow-sm
+      .card-header.bg-primary.text-white.py-2
+        strong Bộ lọc lớp học
+
+      .card-body
+        .row.g-3.align-items-end
+          .col-md-6
+            label.form-label.fw-semibold Tìm theo tên lớp
+            .input-group
+              span.input-group-text
+                i.bi.bi-search
+              input.form-control(
+                type="text"
+                name="search"
+                placeholder="Nhập tên lớp..."
+                value=search
+              )
+
+          .col-md-3.d-grid
+            button.btn.btn-primary(type="submit")
+              i.bi.bi-search.me-1
+              | Tìm
+
+          .col-md-3.d-grid
+            button#resetFilter.btn.btn-secondary(type="button")
+              i.bi.bi-x-circle.me-1
+              | Xóa lọc
+
+  .card.shadow-sm
+    .card-body.p-0
+      table.table.table-hover.align-middle.mb-0
+        thead.table-primary
+          tr.text-center
+            th(style="width:60px") #
+            th Tên lớp
+            th Mô tả
+            th Trạng thái
+            th(style="width:120px") Chức năng
+
+        tbody
+          if grades.length
+            each grade, index in grades
+              tr
+                td.text-center #{(currentPage - 1) * limit + index + 1}
+                td.text-center #{grade.gradeName}
+                td.text-center #{grade.description || '—'}
+                td.text-center
+                  if grade.deleted
+                    span.badge.bg-danger Đã xóa
+                  else
+                    span.badge.bg-success Hoạt động
+                td.text-center
+                  a.btn.btn-primary.btn-sm.me-1(
+                    href=`${prefixadmin}/grades/edit/${grade._id}`
+                  )
+                    i.bi.bi-pencil
+                  a.btn.btn-danger.btn-sm(
+                    href="javascript:void(0)"
+                    onclick=`confirmDelete('${grade._id}')`
+                  )
+                    i.bi.bi-trash
+          else
+            tr
+              td(colspan="5").text-center.text-muted.py-4
+                | Không có lớp học nào
+
+  if totalPages > 1
+    nav.mt-4
+      ul.pagination.justify-content-center
+        li.page-item(class=currentPage === 1 ? 'disabled' : '')
+          a.page-link(
+            href=`?page=${currentPage - 1}&search=${search}`
+          ) 
+            i.bi.bi-chevron-left
+
+        each p in [...Array(totalPages).keys()]
+          - const pageNum = p + 1
+          li.page-item(class=pageNum === currentPage ? 'active' : '')
+            a.page-link(
+              href=`?page=${pageNum}&search=${search}`
+            ) #{pageNum}
+
+        li.page-item(class=currentPage === totalPages ? 'disabled' : '')
+          a.page-link(
+            href=`?page=${currentPage + 1}&search=${search}`
+          ) 
+            i.bi.bi-chevron-right
+
+  script(src="https://cdn.jsdelivr.net/npm/sweetalert2@11")
+  script.
+    function confirmDelete(id) {
+      Swal.fire({
+        title: 'Bạn có chắc muốn xóa?',
+        text: 'Hành động này không thể hoàn tác!',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Có, xóa!',
+        cancelButtonText: 'Hủy'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          window.location.href = `grades/delete/${id}`;
+        }
+      })
+    }
+
+    document.getElementById('resetFilter').addEventListener('click', function () {
+      window.location.href = window.location.pathname;
+    });

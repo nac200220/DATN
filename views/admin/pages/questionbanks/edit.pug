@@ -1,0 +1,60 @@
+extends ../../layout/default2.pug
+
+block page-title
+  h2 ✏️ Chỉnh sửa Ngân hàng câu hỏi
+
+block content
+  form(action=`${prefixadmin}/questionbanks/edit/${bank._id}` method="POST")
+    .mb-3
+      label.form-label Tên ngân hàng
+      input.form-control(type="text" name="name" value=bank.name required)
+
+    .mb-3
+      label.form-label Lớp - Môn
+      if bank.gradeSubjectId
+        select.form-select(name="gradeSubjectId" disabled)
+          option(value=bank.gradeSubjectId._id selected)= `${bank.gradeSubjectId.subjectId.subjectName} - ${bank.gradeSubjectId.gradeId.gradeName}`
+      else
+        select.form-select(name="gradeSubjectId" disabled)
+          option(value="" selected) Chưa có lớp - môn
+    .mb-3
+      label(for="packageLevel") Gói câu hỏi
+      select.form-select(name="packageLevel" required)
+        option(value="free" selected=bank.packageLevel==="free") Free
+        option(value="pro" selected=bank.packageLevel==="pro") Pro
+        option(value="vip" selected=bank.packageLevel==="vip") VIP
+
+    .mb-4
+      label.form-label Câu hỏi trong ngân hàng
+      #question-list(style="background-color:#f9f9f9; border-radius:10px; padding:15px;")
+        - const tracNghiem = questions.filter(q => q.questionType === 'multiple_choice')
+        - const dungSai = questions.filter(q => q.questionType === 'true_false')
+        - const tuLuan = questions.filter(q => q.questionType === 'short_answer')
+
+        //- Hàm render khuôn
+        - const renderSection = function(title, qs) {
+        -   var html = ''
+        -   html += '<div class="mb-4 border rounded p-3" style="background:white; box-shadow:0 1px 3px rgba(0,0,0,0.1);">'
+        -   html += '<h5 class="text-primary mb-3">' + title + '</h5>'
+        -   html += '<div style="max-height: 250px; overflow-y:auto; padding-right:10px;">'
+        -   if (qs.length > 0) {
+        -     qs.forEach(function(q){
+        -       var checked = bank.questions.some(bq => bq._id.toString() === q._id.toString())
+        -       html += '<div class="form-check mb-2">'
+        -       html += '<input class="form-check-input" type="checkbox" name="questionIds" value="' + q._id + '" id="q_' + q._id + '"' + (checked ? ' checked' : '') + '>'
+        -       html += '<label class="form-check-label" for="q_' + q._id + '">' + q.questionText + '</label>'
+        -       html += '</div>'
+        -     })
+        -   } else {
+        -     html += '<p class="text-muted">Không có câu hỏi</p>'
+        -   }
+        -   html += '</div></div>'
+        -   return html
+        - }
+
+        != renderSection('📝 Câu hỏi Trắc nghiệm', tracNghiem)
+        != renderSection('✅ Câu hỏi Đúng/Sai', dungSai)
+        != renderSection('✍️ Câu hỏi Tự luận', tuLuan)
+
+    button.btn.btn-primary(type="submit") Lưu thay đổi
+    a.btn.btn-secondary.ms-2(href=`${prefixadmin}/questionbanks`) Quay lại

@@ -1,0 +1,176 @@
+doctype html
+html(lang="en")
+  head
+    meta(charset="utf-8")
+    title Thi Trực Tuyến
+    meta(name="viewport", content="width=device-width, initial-scale=1.0")
+    link(rel="icon", href="/eleaning/img/favicon.ico")
+
+    // Google Fonts
+    link(rel="preconnect", href="https://fonts.googleapis.com")
+    link(rel="preconnect", href="https://fonts.gstatic.com", crossorigin="")
+    link(href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600&family=Nunito:wght@600;700;800&display=swap", rel="stylesheet")
+
+    // Icons & Bootstrap
+    link(href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css", rel="stylesheet")
+    link(href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css", rel="stylesheet")
+
+    // Libraries
+    link(href="/elearning/lib/animate/animate.min.css", rel="stylesheet")
+    link(href="/elearning/lib/owlcarousel/assets/owl.carousel.min.css", rel="stylesheet")
+
+    // Custom CSS
+    link(href="/elearning/css/bootstrap.min.css", rel="stylesheet")
+    link(href="/elearning/css/style.css", rel="stylesheet")
+
+  body
+    // Navbar
+    nav.navbar.navbar-expand-lg.bg-white.navbar-light.shadow.sticky-top.p-0
+      a.navbar-brand.d-flex.align-items-center.px-4.px-lg-5(href="/client")
+        h2.m-0.text-primary
+          i.fa.fa-pencil-alt.me-3
+          | Thi Trực Tuyến
+      button.navbar-toggler.me-4(type="button", data-bs-toggle="collapse", data-bs-target="#navbarCollapse")
+        span.navbar-toggler-icon
+      .collapse.navbar-collapse#navbarCollapse
+        .navbar-nav.ms-auto.p-4.p-lg-0
+          a.nav-item.nav-link(
+            href="/client",
+            class=(currentPath === '/client' ? 'active' : '')
+          ) Trang chủ
+          a.nav-item.nav-link(
+            href="/client/plans",
+            class=(currentPath === '/client/plans' ? 'active' : '')
+          ) Mua gói
+          a.nav-item.nav-link(
+            href="/client/subjects",
+            class=(currentPath === '/client/subjects' ? 'active' : '')
+          ) Môn học
+          a.nav-item.nav-link(
+            href="/client/results",
+            class=(currentPath === '/client/results' ? 'active' : '')
+          ) Lịch sử làm bài
+          a.nav-item.nav-link(
+            href="/client/classes/change",
+            class=(currentPath === '/client/classes/change' ? 'active' : '')
+          ) Thay đổi lớp
+          a.nav-item.nav-link(
+            href="/client/contact",
+            class=(currentPath === '/client/contact' ? 'active' : '')
+          ) Liên hệ
+          a.nav-item.nav-link(
+            href="/client/notifications",
+            class=(currentPath === '/client/notifications' ? 'active' : '')
+          ) Thông báo
+        //- .nav-item.dropdown.mx-3
+        //-   a.nav-link.dropdown-toggle.position-relative(
+        //-     href="#",
+        //-     id="notifDropdown",
+        //-     role="button",
+        //-     data-bs-toggle="dropdown"
+        //-   )
+        //-     i.bi.bi-bell.fs-4
+
+        //-     if user.unreadCount > 0
+        //-       span.position-absolute.top-0.start-100.translate-middle.badge.bg-danger
+        //-         = user.unreadCount
+
+          ul.dropdown-menu.dropdown-menu-end.p-2(style="width: 300px; max-height: 350px; overflow-y: auto")
+            each n in notifications
+              li
+                a.d-block.p-2.border-bottom(
+                  href=`/client/notifications/read/${n._id}`
+                )
+                  div= n.message
+                  small.text-muted= n.createdAt.toLocaleString("vi-VN")
+
+
+          // Avatar + dropdown logout
+        //- .nav-item.dropdown.d-none.d-lg-block
+        //-   a.nav-link.dropdown-toggle.d-flex.align-items-center(href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false")
+        //-     img.rounded-circle(src=user.faceImage || "/default-avatar.png", alt="Avatar", width="45", height="45")
+        //-   ul.dropdown-menu.dropdown-menu-end(aria-labelledby="userDropdown")
+        //-     li
+        //-       a.dropdown-item(href="/logout") Đăng xuất
+        .nav-item.dropdown.d-none.d-lg-block
+          a.nav-link.dropdown-toggle.d-flex.align-items-center(href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false")
+            img.rounded-circle(src=user.faceImage || "/default-avatar.png", alt="Avatar", width="45", height="45")
+            span.ms-2.d-none.d-md-block #{user.fullName || "Người dùng"}
+          ul.dropdown-menu.dropdown-menu-end(aria-labelledby="userDropdown")
+            li
+              a.dropdown-item(href="/client/profile")
+                i.bi.bi-person.me-2
+                | Thông tin cá nhân
+            li
+              hr.dropdown-divider
+            li
+              a.dropdown-item(href="/logout")
+                i.bi.bi-box-arrow-right.me-2
+                | Đăng xuất
+
+    block banner
+    block content
+
+    // Footer
+    .container-fluid.bg-dark.text-light.footer.pt-5.mt-5.wow.fadeIn(data-wow-delay="0.1s")
+      .container.py-5
+        .row.g-5
+          .col-lg-3.col-md-6
+            h4.text-white.mb-3 Liên kết nhanh
+            a.btn.btn-link(href="/client") Trang chủ
+            a.btn.btn-link(href="/about") Giới thiệu
+            a.btn.btn-link(href="/client/exams") Bài thi
+            a.btn.btn-link(href="/client/contact") Liên hệ
+          .col-lg-3.col-md-6
+            h4.text-white.mb-3 Liên hệ
+            p.mb-2
+              i.fa.fa-map-marker-alt.me-3
+              | 123 Đường Nguyễn Văn Trỗi, Nghệ An, Việt Nam
+            p.mb-2
+              i.fa.fa-phone-alt.me-3
+              | +012 345 67890
+            p.mb-2
+              i.fa.fa-envelope.me-3
+              | info@thitructuyen.com
+          .col-lg-3.col-md-6
+            h4.text-white.mb-3 Bộ sưu tập
+            .row.g-2.pt-2
+              each imgName in ["course-1.jpg", "course-2.jpg", "course-3.jpg"]
+                .col-4
+                  img.img-fluid.bg-light.p-1(src=`/elearning/img/${imgName}`, alt="")
+          .col-lg-3.col-md-6
+            h4.text-white.mb-3 Đăng ký nhận thông tin
+            p Nhận thông báo về các kỳ thi mới nhất.
+            .position-relative.mx-auto(style="max-width: 400px;")
+              input.form-control.border-0.w-100.py-3.ps-4.pe-5(type="text", placeholder="Email của bạn")
+              button.btn.btn-primary.py-2.position-absolute.top-0.end-0.mt-2.me-2(type="button") Đăng ký
+
+      .container
+        .copyright
+          .row
+            .col-md-6.text-center.text-md-start.mb-3.mb-md-0
+              | © 
+              a.border-bottom(href="#") Thi Trực Tuyến
+              | , All Right Reserved.
+            .col-md-6.text-center.text-md-end
+              .footer-menu
+                a(href="/client") Trang chủ
+                a(href="#") Chính sách
+                a(href="#") Hướng dẫn
+                a(href="#") FAQs
+
+    a.btn.btn-lg.btn-primary.btn-lg-square.back-to-top(href="#")
+      i.bi.bi-arrow-up
+    
+    script.
+      history.pushState(null, null, location.href);
+      window.onpopstate = function () {
+        history.go(1);
+      }
+    script(src="https://code.jquery.com/jquery-3.4.1.min.js")
+    script(src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js")
+    script(src="/elearning/lib/wow/wow.min.js")
+    script(src="/elearning/lib/easing/easing.min.js")
+    script(src="/elearning/lib/waypoints/waypoints.min.js")
+    script(src="/elearning/lib/owlcarousel/owl.carousel.min.js")
+    script(src="/elearning/js/main.js")

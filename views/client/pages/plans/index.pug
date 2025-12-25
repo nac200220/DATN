@@ -1,0 +1,16 @@
+extends ../../layout/default
+
+block content
+  .container.py-5
+    h2 Chọn gói
+    .row
+      each plan in plans
+        .col-md-6.mb-4
+          .card
+            .card-body
+              h4.card-title #{plan.name}
+              p.card-text #{plan.description}
+              p
+                strong Giá: 
+                | #{plan.price.toLocaleString('vi-VN')} VNĐ
+              a.btn.btn-primary(href=`/client/plans/${plan.key}`) Xem chi tiết

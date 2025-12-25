@@ -1,0 +1,79 @@
+extends ../../layout/default2.pug
+
+block page-title
+  h2.text-primary.bi.bi-pencil-square Làm bài thi
+
+block content
+  .card.shadow.p-4
+    h4.mb-3.text-center.text-success= exam.examName
+    p.text-center
+      b Thời gian làm bài:
+      |  #{exam.duration} phút
+
+    h5.text-danger.text-center#timer(data-duration=exam.duration)
+
+    form(action=`/admin/exams/submit/${exam._id}` method="POST" id="examForm")
+
+      if multipleChoice && multipleChoice.length
+        h5.text-primary.mt-3.mb-2.bi.bi-list-ol Câu hỏi trắc nghiệm
+        each q, i in multipleChoice
+          .mb-4
+            h6 #{i + 1}. #{q.questionText}
+            each opt in q.options
+              .form-check
+                input.form-check-input(
+                  type="radio"
+                  name=`${q._id}` 
+                  value=opt.text
+                  id=`${q._id}_${opt.label}`
+                )
+                label.form-check-label(for=`${q._id}_${opt.label}`)= `${opt.label}. ${opt.text}`
+
+      if trueFalse && trueFalse.length
+        h5.text-primary.mt-4.mb-2.bi.bi-check2-square Câu hỏi Đúng / Sai
+        each q, i in trueFalse
+          .mb-4
+            h6 #{i + 1}. #{q.questionText}
+            each sub, j in q.subQuestions
+              .ms-3
+                p.mb-1 #{String.fromCharCode(97 + j)}. #{sub.text}
+                .form-check.form-check-inline
+                  input.form-check-input(
+                    type="radio"
+                    name=`${sub._id}`  
+                    value="true"
+                    id=`${sub._id}_t`
+                  )
+                  label.form-check-label(for=`${q._id}_${sub._id}_t`) Đúng
+                .form-check.form-check-inline
+                  input.form-check-input(
+                    type="radio"
+                    name=`${sub._id}`  
+                    value="false"
+                    id=`${sub._id}_f`
+                  )
+                  label.form-check-label(for=`${sub._id}_f`) Sai
+
+      if shortAnswer && shortAnswer.length
+        h5.text-primary.mt-4.mb-2.bi.bi-pencil-square Câu hỏi trả lời ngắn
+        each q, i in shortAnswer
+          .mb-3
+            h6 #{i + 1}. #{q.questionText}
+            input.form-control(type="text" name=q._id placeholder="Nhập câu trả lời...")
+
+      .text-center.mt-4
+        button.btn.btn-primary.btn-lg(type="submit") Nộp bài
+
+  script.
+    const timerDisplay = document.getElementById('timer');
+    let duration = parseInt(timerDisplay.dataset.duration) * 60; 
+    const interval = setInterval(() => {
+      const minutes = Math.floor(duration / 60);
+      const seconds = duration % 60;
+      timerDisplay.textContent = `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+      if (duration <= 0) {
+        clearInterval(interval);
+        document.getElementById('examForm').submit();
+      }
+      duration--;
+    }, 1000);

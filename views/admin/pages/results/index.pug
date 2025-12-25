@@ -1,0 +1,122 @@
+extends ../../layout/default2.pug
+
+block content
+  .container
+    h1.mb-4.text-primary
+      i.bi.bi-card-checklist.me-2
+      | Kết quả bài thi
+
+    form#filterForm(method="GET" action="")
+      .card.mb-4.shadow-sm
+        .card-header.bg-primary.text-white
+          strong Bộ lọc kết quả
+
+        .card-body
+          .row.g-3
+
+            .col-md-3
+              label.form-label Lớp - Môn
+              select.form-select(name="gradeSubjectId" onchange="this.form.submit()")
+                option(value="") Tất cả
+                each gs in gradeSubjects
+                  option(
+                    value=gs._id
+                    selected=(gradeSubjectId == gs._id)
+                  ) 
+                    - if (gs.subjectId && gs.gradeId)
+                      = `${gs.subjectId.subjectName} - ${gs.gradeId.gradeName}`
+                    - else
+                      | —
+
+            .col-md-3
+              label.form-label Tìm kiếm
+              input.form-control(
+                type="text"
+                name="search"
+                placeholder="Tên người dùng"
+                value=search
+              )
+
+            .col-md-3
+              label.form-label Điểm tối thiểu
+              input.form-control(
+                type="number"
+                name="minScore"
+                value=minScore
+                min="0"
+                step="0.1"
+              )
+
+            .col-md-3
+              label.form-label Điểm tối đa
+              input.form-control(
+                type="number"
+                name="maxScore"
+                value=maxScore
+                min="0"
+                step="0.1"
+              )
+
+          .mt-3
+            button.btn.btn-primary(type="submit")
+              i.bi.bi-search.me-1
+              span.ms-2 Lọc
+            a.btn.btn-secondary.ms-2(href="#")
+              i.bi.bi-x-circle
+              span.ms-2 Xóa
+
+    if results.length
+      table.table.table-bordered.mt-3
+        thead
+          tr
+            th Người làm
+            th Bài thi
+            th Lớp - Môn
+            th Điểm
+            th Nộp lúc
+            th Hành động
+        tbody
+          each r in results
+            tr
+              td= r.userId ? r.userId.fullName : "—"
+              td= r.examId ? r.examId.examName : "—"
+
+              td
+                if r.examId && r.examId.gradeSubjectId && r.examId.gradeSubjectId.subjectId && r.examId.gradeSubjectId.gradeId
+                  = `${r.examId.gradeSubjectId.subjectId.subjectName} - ${r.examId.gradeSubjectId.gradeId.gradeName}`
+                else
+                  | —
+
+              td #{r.totalScore} / #{r.maxScore}
+
+              td
+                if r.submittedAt
+                  = r.submittedAt.toLocaleString("vi-VN")
+                else
+                  | —
+
+              td
+                a.btn.btn-sm.btn-info(href=`${prefixadmin}/results/detail/${r._id}`)
+                  i.bi.bi-eye
+
+    else
+      p.text-muted.mt-3 Không có kết quả nào.
+
+    if totalPages > 1
+      nav.mt-3
+        ul.pagination.justify-content-center
+          li.page-item(class=(currentPage === 1 ? "disabled" : ""))
+            a.page-link(href=`?page=${currentPage-1}`) &laquo;
+
+          - for (let i = 1; i <= totalPages; i++)
+            li.page-item(class=(currentPage === i ? "active" : ""))
+              a.page-link(href=`?page=${i}`)= i
+
+          li.page-item(class=(currentPage === totalPages ? "disabled" : ""))
+            a.page-link(href=`?page=${currentPage+1}`) &raquo;
+
+  script.
+    document.querySelector('a.btn.btn-secondary').addEventListener('click', function(e){
+      e.preventDefault();
+      window.location.href = window.location.pathname;
+    });

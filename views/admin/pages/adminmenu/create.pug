@@ -1,0 +1,105 @@
+//- extends ../../layout/default2.pug
+
+//- block page-title
+//-   h2 Thêm menu
+
+//- block content
+//-   form(action=`${prefixadmin}/adminmenu/create` method="POST")
+//-     .mb-3
+//-       label.form-label Tên menu
+//-       input.form-control(name="TenMenuAd" required)
+
+//-     .mb-3
+//-       label.form-label ID Menu
+//-       input.form-control(type="number" name="IDMenuAd")
+
+//-     .mb-3
+//-       label.form-label Menu cha
+//-       select.form-select(name="IdCha")
+//-         option(value="0") Không có
+//-         each m in parentMenus
+//-           option(value=m._id) #{m.TenMenuAd}
+
+//-     .mb-3
+//-       label.form-label Mức độ
+//-       input.form-control(type="number" name="MucDo")
+
+//-     .mb-3
+//-       label.form-label Thứ tự
+//-       input.form-control(type="number" name="ThuTu")
+
+//-     .mb-3
+//-       label.form-label Icon
+//-       input.form-control(name="Icon" placeholder="bi bi-xxx")
+
+//-     .mb-3
+//-       label.form-label Hoạt động
+//-       select.form-select(name="HoatDong")
+//-         option(value="1") Bật
+//-         option(value="0") Tắt
+
+//-     button.btn.btn-primary Lưu
+//-     a.btn.btn-secondary.ms-2(href=`${prefixadmin}/adminmenu`) Quay lại
+
+extends ../../layout/default2.pug
+
+block page-title
+  h2 Thêm menu
+
+block content
+  form(action=`${prefixadmin}/adminmenu/create` method="POST")
+    .row
+      .col-md-6
+        .mb-3
+          label.form-label IDMenuAd
+          input.form-control(type="number" name="IDMenuAd" required)
+
+        .mb-3
+          label.form-label Tên menu
+          input.form-control(type="text" name="TenMenuAd" required)
+
+        .mb-3
+          label.form-label Mức độ
+          select.form-select(name="MucDo" required)
+            option(value="1") Menu cha
+            option(value="2") Menu con
+
+        .mb-3
+          label.form-label IdCha
+          select.form-select(name="IdCha" required)
+            option(value="0") Không có
+            each p in parentMenus
+              option(value=p.IDMenuAd)= p.TenMenuAd
+
+        .mb-3
+          label.form-label Thứ tự
+          input.form-control(type="number" name="ThuTu" required)
+
+        .mb-3
+          label.form-label Hoạt động
+          select.form-select(name="HoatDong")
+            option(value="1" selected) Hiển thị
+            option(value="0") Ẩn
+
+      .col-md-6
+        .mb-3
+          label.form-label ActionName
+          input.form-control(type="text" name="ActionName")
+
+        .mb-3
+          label.form-label ItemTarget
+          input.form-control(type="text" name="ItemTarget")
+
+        .mb-3
+          label.form-label Icon
+          input.form-control(type="text" name="Icon" placeholder="bi bi-list")
+
+        .mb-3
+          label.form-label IdName
+          input.form-control(type="text" name="IdName")
+
+    .mt-3
+      button.btn.btn-success(type="submit")
+        i.bi.bi-save.me-1
+        | Lưu
+      a.btn.btn-secondary.ms-2(href=`${prefixadmin}/adminmenu`) Quay lại

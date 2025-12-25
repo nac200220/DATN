@@ -1,0 +1,81 @@
+extends ../../layout/default2.pug
+
+block page-title
+  h2.text-primary.bi.bi-clipboard-check Kết quả bài thi
+
+block content
+  .card.shadow.p-4
+    h4.mb-3.text-center.text-success= exam.examName
+    p.text-center
+      | Bạn đúng #{correct}/#{questions.length} câu
+    h5.text-center.text-danger Điểm: #{score}
+
+    // ----- TRẮC NGHIỆM -----
+    if questions.filter(q => q.questionType === 'multiple_choice').length
+      h5.text-primary.mt-4.mb-2.bi.bi-list-ol Câu hỏi trắc nghiệm
+      each q, i in questions.filter(q => q.questionType === 'multiple_choice')
+        - const userAns = answers[q._id];
+        - const isCorrect = userAns && userAns === q.correctAnswer;
+        .mb-4.border-bottom.pb-2
+          h6 #{i + 1}. #{q.questionText}
+
+          each opt in q.options
+            - const checked = userAns === opt.text;
+            - let color = '';
+            - if (opt.text === q.correctAnswer)
+                - color = 'text-success';
+            - else if (checked && userAns !== q.correctAnswer)
+                - color = 'text-danger';
+            .form-check
+              input.form-check-input(type="radio" name=q._id id=`${q._id}_${opt.label}` disabled checked=checked)
+              label.form-check-label(for=`${q._id}_${opt.label}` class=color)= `${opt.label}. ${opt.text}`
+
+          if !userAns
+            p.text-muted.mt-1 Bạn chưa chọn
+          if userAns && !isCorrect
+            p.text-success.mt-1 Đáp án đúng: #{q.correctAnswer}
+
+    if questions.filter(q => q.questionType === 'true_false').length
+      h5.text-primary.mt-4.mb-2.bi.bi-check2-square Câu hỏi Đúng / Sai
+      each q, i in questions.filter(q => q.questionType === 'true_false')
+        .mb-4.border-bottom.pb-2
+          h6 #{i + 1}. #{q.questionText}
+          each sub, j in q.subQuestions
+            - const subId = sub._id;
+            - const userAns = answers[subId];
+            - const isCorrect = String(userAns).toLowerCase() === String(sub.isTrue).toLowerCase();
+            .ms-3
+              p.mb-1 #{String.fromCharCode(97 + j)}. #{sub.text}
+
+              .form-check.form-check-inline
+                input.form-check-input(type="radio" disabled name=subId id=`${subId}_t` value="true" checked=(userAns === 'true'))
+                label.form-check-label(for=`${subId}_t` class=sub.isTrue ? 'text-success' : '') Đúng
+
+              .form-check.form-check-inline
+                input.form-check-input(type="radio" disabled name=subId id=`${subId}_f` value="false" checked=(userAns === 'false'))
+                label.form-check-label(for=`${subId}_f` class=!sub.isTrue ? 'text-success' : '') Sai
+
+              if !userAns
+                p.text-muted.mt-1 Bạn chưa trả lời
+              if userAns && !isCorrect
+                p.text-success.mt-1 Đáp án đúng: #{sub.isTrue ? 'Đúng' : 'Sai'}
+
+    if questions.filter(q => q.questionType === 'short_answer').length
+      h5.text-primary.mt-4.mb-2.bi.bi-pencil-square Câu hỏi trả lời ngắn
+      each q, i in questions.filter(q => q.questionType === 'short_answer')
+        - const userAns = answers[q._id];
+        - const isCorrect = userAns && userAns.trim().toLowerCase() === q.correctAnswer.trim().toLowerCase();
+        .mb-3.border-bottom.pb-2
+          h6 #{i + 1}. #{q.questionText}
+          if !userAns
+            p.text-muted.mt-1 Bạn chưa trả lời
+          else if isCorrect
+            p.text-success.mt-1 #{userAns}
+          else
+            p.text-danger.mt-1 #{userAns}
+            p.text-success.mt-1 Đáp án đúng: #{q.correctAnswer}
+
+    .text-center.mt-4
+      a.btn.btn-warning(href="/admin/exams")
+        i.bi.bi-arrow-left-circle.me-1
+        | Quay lại danh sách

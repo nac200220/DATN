@@ -1,0 +1,16 @@
+extends ../../layout/default
+
+block content
+  .container.py-5
+    h3 Thanh toán gói #{plan.name}
+    p Giá: #{plan.price.toLocaleString('vi-VN')} VNĐ
+
+    if qrDataUrl
+      img(src=qrDataUrl, alt="QR Code", style="max-width:100%")
+      p.mt-2
+        small Quét mã QR bằng app ngân hàng/MoMo/ZaloPay.
+        br
+        small Sau khi thanh toán thành công, hệ thống sẽ cập nhật gói tự động.
+    else
+      p Không tạo được mã QR.
+      a(href=checkoutUrl target="_blank") Mở liên kết thanh toán

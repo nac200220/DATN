@@ -1,0 +1,27 @@
+extends ../../layout/default
+
+block content
+  .container.py-5
+    h2 Thanh toán qua VNPAY
+    p Số tiền: #{amount.toLocaleString('vi-VN')} VNĐ
+
+    if error
+      p.text-danger #{error}
+
+    form(method="post" action="/client/vnp/card")
+      input(type="hidden" name="plan" value=plan)
+      input(type="hidden" name="amount" value=amount)
+
+      .mb-3
+        label.form-label Số thẻ
+        input.form-control(type="text" name="cardNumber")
+
+      .mb-3
+        label.form-label Tên chủ thẻ
+        input.form-control(type="text" name="cardHolder")
+
+      .mb-3
+        label.form-label Ngày phát hành (MM/YY)
+        input.form-control(type="text" name="issuedDate")
+
+      button.btn.btn-primary(type="submit") Tiếp tục (nhập OTP)

@@ -1,0 +1,166 @@
+extends ../../layout/default2.pug
+
+block page-title
+  h2.text-primary
+    i.bi.bi-people.me-2
+    | Danh sách người dùng
+
+block content
+  a.btn.btn-success.mb-3(href=`${prefixadmin}/users/create`)
+    i.bi.bi-file-earmark-plus.me-1
+    | Thêm người dùng
+
+  form#filterForm(method="GET")
+    .card.mb-4.shadow-sm
+      .card-header.bg-primary.text-white.py-2
+        strong Bộ lọc người dùng
+
+      .card-body
+        .row.g-3.align-items-end
+
+          .col-md-4
+            label.form-label.fw-semibold.mb-2 Vai trò
+            .d-flex.gap-4
+              label
+                input(
+                  type="radio"
+                  name="role"
+                  value="admin"
+                  onchange="this.form.submit()"
+                  checked=(role=='admin')
+                )
+                span.ms-1 Admin
+
+              label
+                input(
+                  type="radio"
+                  name="role"
+                  value="student"
+                  onchange="this.form.submit()"
+                  checked=(role=='student')
+                )
+                span.ms-1 Student
+
+          .col-md-4
+            label.form-label.fw-semibold.mb-2 Tìm theo tên
+            .input-group
+              span.input-group-text
+                i.bi.bi-search
+              input.form-control(
+                type="text"
+                name="search"
+                placeholder="Nhập tên người dùng..."
+                value=search
+              )
+
+          .col-md-4.d-flex.gap-2
+            button.btn.btn-primary.flex-fill(type="submit")
+              i.bi.bi-search.me-1
+              | Tìm
+            button#resetFilter.btn.btn-secondary.flex-fill(type="button")
+              i.bi.bi-x-circle.me-1
+              | Xóa lọc
+
+  .card.shadow-sm
+    .card-body.p-0
+      table.table.table-hover.align-middle.mb-0
+        thead.table-primary
+          tr.text-center
+            th(style="width:60px") #
+            th Ảnh
+            th Tên đăng nhập
+            th Họ tên
+ 
+            th Vai trò
+            th Ngày sinh
+            th Địa chỉ
+            th(style="width:120px") Chức năng
+
+        tbody
+          if users.length
+            each gv, index in users
+              tr
+                td.text-center #{index + 1 + (currentPage - 1) * limit}
+
+                td.text-center
+                  img.rounded-circle(
+                    src=gv.faceImage || '/assets/img/avatar.jpg'
+                    width="40"
+                    height="40"
+                  )
+
+                td.text-center #{gv.username}
+
+                td.text-center
+                  a.text-primary.fw-semibold(
+                    href=`${prefixadmin}/users/view/${gv._id}`
+                  ) #{gv.fullName}
+
+                
+
+                td.text-center
+                  span.badge(
+                    class=gv.role === 'admin' ? 'bg-danger' : 'bg-success'
+                  ) #{gv.role}
+
+                td.text-center
+                  | #{gv.birthDate ? gv.birthDate.toLocaleDateString('vi-VN') : '—'}
+
+                td.text-center #{gv.address || '—'}
+
+                td.text-center
+                  a.btn.btn-primary.btn-sm.me-1(
+                    href=`${prefixadmin}/users/edit/${gv._id}`
+                  )
+                    i.bi.bi-pencil
+                  a.btn.btn-danger.btn-sm(
+                    href="javascript:void(0)"
+                    onclick=`confirmDelete('${gv._id}')`
+                  )
+                    i.bi.bi-trash
+          else
+            tr
+              td(colspan="9").text-center.text-muted.py-4
+                | Không có người dùng nào
+
+  if totalPages > 1
+    nav.mt-4
+      ul.pagination.justify-content-center
+        li.page-item(class=(currentPage === 1 ? 'disabled' : ''))
+          a.page-link(
+            href=`?page=${currentPage - 1}&search=${search || ''}&role=${role || ''}`
+          )
+            i.bi.bi-chevron-left
+
+        each page in [...Array(totalPages).keys()].map(x => x + 1)
+          li.page-item(class=(page === currentPage ? 'active' : ''))
+            a.page-link(
+              href=`?page=${page}&search=${search || ''}&role=${role || ''}`
+            ) #{page}
+
+        li.page-item(class=(currentPage === totalPages ? 'disabled' : ''))
+          a.page-link(
+            href=`?page=${currentPage + 1}&search=${search || ''}&role=${role || ''}`
+          )
+            i.bi.bi-chevron-right
+
+  script(src="https://cdn.jsdelivr.net/npm/sweetalert2@11")
+  script.
+    document.getElementById('resetFilter').addEventListener('click', () => {
+      window.location.href = window.location.pathname;
+    });
+
+    function confirmDelete(id) {
+      Swal.fire({
+        title: 'Bạn có chắc muốn xóa?',
+        text: "Hành động này không thể hoàn tác!",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Có, xóa!',
+        cancelButtonText: 'Hủy'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          window.location.href = `users/delete/${id}`;
+        }
+      })
+    }

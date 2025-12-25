@@ -1,0 +1,15 @@
+extends ../../layout/default
+
+block content
+  .container.py-5
+    if status === "success"
+      h3.text-success Thanh toán thành công!
+      p #{message}
+      p Gói của bạn: #{plan.toUpperCase()}
+      p Gói hết hạn vào: #{user.planExpireAt.toLocaleString('vi-VN')}
+      a.btn.btn-primary(href="/client") Về trang chủ
+
+    else
+      h3.text-danger Thanh toán thất bại!
+      p #{message}
+      a.btn.btn-secondary(href="/plans") Chọn lại gói

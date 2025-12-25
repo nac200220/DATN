@@ -1,0 +1,137 @@
+//- extends ../../layout/default2.pug
+
+//- block page-title
+//-   h2 Chỉnh sửa menu
+
+//- block content
+//-   form(action=`${prefixadmin}/adminmenu/edit/${exam._id}` method="POST")
+//-     .mb-3
+//-       label.form-label Tên menu
+//-       input.form-control(name="TenMenuAd" value=menu.TenMenuAd required)
+
+//-     .mb-3
+//-       label.form-label Menu cha
+//-       select.form-select(name="IdCha")
+//-         option(value="0") Không có
+//-         each m in parentMenus
+//-           option(
+//-             value=m._id
+//-             selected=(menu.IdCha?.toString() === m._id.toString())
+//-           ) #{m.TenMenuAd}
+
+//-     .mb-3
+//-       label.form-label Mức độ
+//-       input.form-control(type="number" name="MucDo" value=menu.MucDo)
+
+//-     .mb-3
+//-       label.form-label Thứ tự
+//-       input.form-control(type="number" name="ThuTu" value=menu.ThuTu)
+
+//-     .mb-3
+//-       label.form-label Icon
+//-       input.form-control(name="Icon" value=menu.Icon)
+
+//-     .mb-3
+//-       label.form-label Hoạt động
+//-       select.form-select(name="HoatDong")
+//-         option(value="1" selected=menu.HoatDong==1) Bật
+//-         option(value="0" selected=menu.HoatDong==0) Tắt
+
+//-     button.btn.btn-primary Cập nhật
+//-     a.btn.btn-secondary.ms-2(href=`${prefixadmin}/adminmenu`) Quay lại
+
+extends ../../layout/default2.pug
+
+block page-title
+  h2 Chỉnh sửa menu
+
+block content
+  form(action=`${prefixadmin}/adminmenu/edit/${menu._id}` method="POST")
+    .row
+      .col-md-6
+        .mb-3
+          label.form-label IDMenuAd
+          input.form-control(
+            type="number"
+            name="IDMenuAd"
+            value=menu.IDMenuAd
+            readonly
+          )
+
+        .mb-3
+          label.form-label Tên menu
+          input.form-control(
+            type="text"
+            name="TenMenuAd"
+            value=menu.TenMenuAd
+            required
+          )
+
+        .mb-3
+          label.form-label Mức độ
+          select.form-select(name="MucDo")
+            option(value="1" selected=(menu.MucDo==1)) Menu cha
+            option(value="2" selected=(menu.MucDo==2)) Menu con
+
+        .mb-3
+          label.form-label IdCha
+          select.form-select(name="IdCha")
+            option(value="0" selected=(menu.IdCha==0)) Không có
+            each p in parentMenus
+              option(
+                value=p.IDMenuAd
+                selected=(menu.IdCha==p.IDMenuAd)
+              )= p.TenMenuAd
+
+        .mb-3
+          label.form-label Thứ tự
+          input.form-control(
+            type="number"
+            name="ThuTu"
+            value=menu.ThuTu
+          )
+
+        .mb-3
+          label.form-label Hoạt động
+          select.form-select(name="HoatDong")
+            option(value="1" selected=(menu.HoatDong==1)) Hiển thị
+            option(value="0" selected=(menu.HoatDong==0)) Ẩn
+
+      .col-md-6
+        .mb-3
+          label.form-label ActionName
+          input.form-control(
+            type="text"
+            name="ActionName"
+            value=menu.ActionName
+          )
+
+        .mb-3
+          label.form-label ItemTarget
+          input.form-control(
+            type="text"
+            name="ItemTarget"
+            value=menu.ItemTarget
+          )
+
+        .mb-3
+          label.form-label Icon
+          input.form-control(
+            type="text"
+            name="Icon"
+            value=menu.Icon
+          )
+
+        .mb-3
+          label.form-label IdName
+          input.form-control(
+            type="text"
+            name="IdName"
+            value=menu.IdName
+          )
+
+    .mt-3
+      button.btn.btn-primary(type="submit")
+        i.bi.bi-save.me-1
+        | Cập nhật
+      a.btn.btn-secondary.ms-2(href=`${prefixadmin}/adminmenu`) Quay lại

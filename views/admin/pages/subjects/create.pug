@@ -1,0 +1,49 @@
+extends ../../layout/default2.pug
+
+block page-title
+  h2 Thêm Môn học mới
+
+block content
+  form(method="POST" action=`${prefixadmin}/subjects/create`)
+    .mb-3
+      label.form-label(for="subjectName") Tên môn học
+      input.form-control(type="text" name="subjectName" required)
+
+    .mb-3
+      label.form-label(for="description") Mô tả
+      textarea.form-control(name="description" rows="3")
+
+    //- .mb-3
+    //-   label.form-label(for="icon") Biểu tượng (URL)
+    //-   input.form-control(type="text" name="icon")
+    .mb-3
+      label(for="icon") Tên icon (ví dụ: bi-calculator)
+        .input-group
+          input.form-control#iconInput(type="text" name="icon" placeholder="Nhập tên icon, ví dụ: bi-calculator")
+          span.input-group-text
+            i#iconPreview.bi-book 
+
+        small.text-muted Nhập tên icon Bootstrap (https://icons.getbootstrap.com/)
+
+    .mb-3
+      label.form-label(for="gradeId") Chọn lớp
+      select.form-select(name="gradeId" required)
+        option(value="") -- Chọn lớp --
+        each grade in grades
+          option(value=grade._id) #{grade.gradeName}
+
+    button.btn.btn-success(type="submit")
+      i.bi.bi-plus-circle.me-1
+      | Thêm mới
+
+    a.btn.btn-secondary.ms-2(href=`${prefixadmin}/subjects`) Quay lại
+
+  
+  script.
+    const input = document.getElementById('iconInput');
+    const preview = document.getElementById('iconPreview');
+    input.addEventListener('input', function() {
+      const iconClass = input.value.trim() || 'bi-book';
+      preview.className = iconClass; 
+    });
+

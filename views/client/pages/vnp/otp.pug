@@ -1,0 +1,14 @@
+extends ../../layout/default
+
+block content
+  .container.py-5
+    h3 Nhập mã OTP
+
+    if error
+      p.text-danger #{error}
+
+    form(method="post" action="/client/vnp/otp")
+      .mb-3
+        input.form-control(type="text" name="otp" placeholder="Nhập mã OTP")
+
+      button.btn.btn-success(type="submit") Xác nhận thanh toán

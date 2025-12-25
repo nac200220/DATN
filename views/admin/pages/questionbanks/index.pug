@@ -1,0 +1,135 @@
+extends ../../layout/default2.pug
+
+block content
+  .container
+    h1.mb-4.text-primary Ngân hàng câu hỏi
+
+    // Nút thêm
+    a.btn.btn-primary(href=`${prefixadmin}/questionbanks/create`) 
+      i.bi.bi-plus-circle
+      |  Thêm ngân hàng câu hỏi
+
+    a.btn.btn-success.ms-2(href=`${prefixadmin}/questionbanks/upload`)
+      i.bi.bi-upload
+      |  Thêm từ file Word
+
+
+    form#filterForm(method="GET" action="" class="mt-4")
+      .card.mb-4.shadow-sm
+        .card-header.bg-primary.text-white
+          strong Bộ lọc ngân hàng câu hỏi
+
+        .card-body
+          .row.g-3
+
+            .col-md-4
+              label.form-label Lớp - Môn
+              select.form-select(name="gradeSubjectId" onchange="this.form.submit()")
+                option(value="") Tất cả
+                each gs in gradeSubjects
+                  option(
+                    value=gs._id 
+                    selected=(gradeSubjectId == gs._id)
+                  ) #{gs.subjectId ? gs.subjectId.subjectName : '—'} - #{gs.gradeId ? gs.gradeId.gradeName : '—'}
+
+            .col-md-4
+              label.form-label Tên ngân hàng
+              input.form-control(
+                type="text"
+                name="search"
+                placeholder="Nhập tên cần tìm..."
+                value=search
+              )
+
+            .col-md-4.d-flex.align-items-end.gap-2
+              button.btn.btn-primary(type="submit" style="min-width:90px")
+                i.bi.bi-search.me-1
+                | Tìm
+              button#resetFilter.btn.btn-secondary(type="button" style="min-width:90px")
+                i.bi.bi-x-circle.me-1
+                | Xóa
+
+    if questionBanks && questionBanks.length
+      table.table.table-bordered.mt-3
+        thead.table-primary
+          tr
+            th Tên ngân hàng
+            th Lớp - Môn
+            th Người tạo
+            th Số lượng câu hỏi
+            th Hành động
+        tbody
+          each b in questionBanks
+            tr
+              td= b.name
+
+              td
+                if b.gradeSubjectId && b.gradeSubjectId.subjectId && b.gradeSubjectId.gradeId
+                  = `${b.gradeSubjectId.subjectId.subjectName} - ${b.gradeSubjectId.gradeId.gradeName}`
+                else
+                  | —
+
+
+              td= b.createdBy ? b.createdBy.fullName : '—'
+              td= b.questions ? b.questions.length : 0
+
+              td
+                a.btn.btn-sm.btn-info(href=`${prefixadmin}/questionbanks/detail/${b._id}` title="Xem chi tiết")
+                  i.bi.bi-eye
+
+                a.btn.btn-sm.btn-primary.ms-1(href=`${prefixadmin}/questionbanks/edit/${b._id}` title="Chỉnh sửa")
+                  i.bi.bi-pencil
+
+                a.btn.btn-danger.btn-sm.ms-1(
+                  href="javascript:void(0)"
+                  onclick=`confirmDelete('${b._id}')`
+                  title="Xóa"
+                )
+                  i.bi.bi-trash
+    else
+      p.text-muted.mt-3 Không có ngân hàng câu hỏi nào.
+
+    if totalPages > 1
+      nav.mt-4
+        ul.pagination.justify-content-center
+
+          li.page-item(class=(currentPage === 1 ? 'disabled' : ''))
+            a.page-link(
+              href=`?page=${currentPage-1}&search=${search}&gradeSubjectId=${gradeSubjectId}`
+            )
+              i.bi.bi-chevron-left
+
+          - for(let i = 1; i <= totalPages; i++)
+            li.page-item(class=(currentPage === i ? 'active' : ''))
+              a.page-link(
+                href=`?page=${i}&search=${search}&gradeSubjectId=${gradeSubjectId}`
+              ) #{i}
+
+          li.page-item(class=(currentPage === totalPages ? 'disabled' : ''))
+            a.page-link(
+              href=`?page=${currentPage+1}&search=${search}&gradeSubjectId=${gradeSubjectId}`
+            )
+              i.bi.bi-chevron-right
+
+  script(src="https://cdn.jsdelivr.net/npm/sweetalert2@11")
+  script.
+    function confirmDelete(id) {
+      Swal.fire({
+        title: 'Bạn có chắc muốn xóa?',
+        text: "Hành động này không thể hoàn tác!",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Có, xóa đi!',
+        cancelButtonText: 'Hủy'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          window.location.href = `questionbanks/delete/${id}`;
+        }
+      })
+    }
+
+    document.getElementById('resetFilter').addEventListener('click', function () {
+      window.location.href = window.location.pathname;
+    });

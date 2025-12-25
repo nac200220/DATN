@@ -1,0 +1,49 @@
+extends ../../layout/default.pug
+
+block banner
+  .container-fluid.bg-primary.py-5.mb-5.page-header
+    .container.py-5
+      .row.justify-content-center
+        .col-lg-10.text-center
+          h1.display-3.text-white.animated.slideInDown Bắt đầu làm bài thi
+          nav(aria-label="breadcrumb")
+            ol.breadcrumb.justify-content-center
+              li.breadcrumb-item
+                a.text-white(href="/client/") Trang chủ
+              li.breadcrumb-item
+                a.text-white(href="/client/subjects") Môn học
+              li.breadcrumb-item.text-white.active(aria-current="page") Bắt đầu thi
+
+block content
+  .container-xxl.py-5
+    .container
+      .card.shadow-lg.border-0.rounded-4.p-5
+        h3.text-center.text-success.mb-4.bi.bi-pencil-square= exam.examName
+
+        p.mb-2
+          b.bi.bi-book.me-2
+          | Lớp - Môn: 
+          span.text-primary #{exam.gradeSubjectId ? exam.gradeSubjectId.gradeId.gradeName + ' - ' + exam.gradeSubjectId.subjectId.subjectName : '—'}
+
+        p.mb-2
+          b.bi.bi-collection.me-2
+          | Bộ câu hỏi: 
+          span.text-primary #{exam.questionBankId ? exam.questionBankId.name : '—'}
+
+        p.mb-2
+          b.bi.bi-clock.me-2
+          | Thời gian làm bài: 
+          span.text-danger #{exam.duration} phút
+
+        p.mb-3
+          b.bi.bi-list-check.me-2
+          | Số câu hỏi: 
+          span.text-primary #{exam.numMultipleChoice + exam.numTrueFalse + exam.numShortAnswer}
+
+        .text-center.mt-4
+          a.btn.btn-success.btn-lg.rounded-pill.px-4(href=`/client/exams/do/${exam._id}`)
+            i.bi.bi-play-circle.me-2
+            | Bắt đầu thi
+          a.btn.btn-warning.btn-lg.rounded-pill.ms-3.px-4(href=`/client/subjects/${subjectId}`)
+            i.bi.bi-arrow-left-circle.me-2
+            | Quay lại

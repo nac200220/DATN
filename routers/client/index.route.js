@@ -1,0 +1,26 @@
+const subjectRouter = require("./subject.route.js");
+const classRouter = require("./class.route.js");
+const examRouter = require("./exam.route.js");
+const resultRouter = require("./result.route.js");
+const homeRouter = require("./home.route.js");
+const contactRouter = require("./contact.route.js");
+const planRouter = require("./plan.route.js");
+const vnpRouter = require("./vnp.route.js");
+const notificationRouter = require("./notification.route.js");
+const profileRouter = require("./profile.route.js");
+const systemconfig = require("../../config/system");
+const { requireLogin } = require("../../middlewares/auth.js");
+module.exports = (app) => {
+  const PATH = systemconfig.prefixClient;
+  app.use(PATH, requireLogin);
+  app.use(PATH + "/subjects", subjectRouter);
+  app.use(PATH + "/classes", classRouter);
+  app.use(PATH + "/exams", examRouter);
+  app.use(PATH + "/results", resultRouter);
+  app.use(PATH + "/", homeRouter);
+  app.use(PATH + "/contact", contactRouter);
+  app.use(PATH + "/plans", planRouter);
+  app.use(PATH + "/vnp", vnpRouter);
+  app.use(PATH + "/notifications", notificationRouter);
+  app.use(PATH + "/profile", profileRouter);
+};

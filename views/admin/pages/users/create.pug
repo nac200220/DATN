@@ -1,0 +1,73 @@
+extends ../../layout/default2.pug
+
+block page-title
+  h2 Thêm người dùng mới
+
+block content
+  form(
+    action=`${prefixadmin}/users/create`
+    method="POST"
+    enctype="multipart/form-data"
+  )
+    .mb-3
+      label.form-label Tên đăng nhập
+      input.form-control(type="text" name="username" required)
+
+    .mb-3
+      label.form-label Họ tên
+      input.form-control(type="text" name="fullName" required)
+
+    .mb-3
+      label.form-label Email
+      input.form-control(type="email" name="email" required)
+
+    //- .mb-3
+    //-   label.form-label Mật khẩu
+    //-   input.form-control(type="password" name="password" required)
+    .mb-3
+      label.form-label Mật khẩu
+      .input-group
+        input.form-control(
+          type="password"
+          name="password"
+          id="password"
+          required
+        )
+        span.input-group-text#togglePassword(style="cursor:pointer")
+          i.bi.bi-eye-slash
+
+    .mb-3
+      label.form-label Vai trò
+      select.form-select(name="role")
+        option(value="student") Student
+        option(value="admin") Admin
+
+    .mb-3
+      label.form-label Ngày sinh
+      input.form-control(type="date" name="birthDate")
+
+    .mb-3
+      label.form-label Địa chỉ
+      input.form-control(type="text" name="address")
+
+    .mb-3
+      label.form-label Ảnh đại diện
+      input.form-control(type="file" name="faceImage" accept="image/*")
+
+    button.btn.btn-success(type="submit")
+      i.bi.bi-plus-circle.me-1
+      | Thêm mới
+
+    a.btn.btn-secondary.ms-2(href=`${prefixadmin}/users`) Quay lại
+
+  script.
+    const togglePassword = document.getElementById('togglePassword');
+    const passwordInput = document.getElementById('password');
+    const icon = togglePassword.querySelector('i');
+
+    togglePassword.addEventListener('click', () => {
+      const type = passwordInput.type === 'password' ? 'text' : 'password';
+      passwordInput.type = type;
+      icon.classList.toggle('bi-eye');
+      icon.classList.toggle('bi-eye-slash');
+    });

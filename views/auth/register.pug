@@ -1,0 +1,108 @@
+doctype html
+html(lang="vi")
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport" content="width=device-width, initial-scale=1.0")
+    title Đăng ký tài khoản
+    link(rel="stylesheet", href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css")
+    link(rel="stylesheet", href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css")
+    style.
+      body {
+        background-color: #f7f9fc;
+      }
+      .card {
+        border-radius: 15px;
+      }
+
+  body
+    .container.mt-5
+      .row.justify-content-center
+        .col-md-6
+          .card.p-4.shadow
+            h3.text-center.text-primary.mb-3
+              i.bi.bi-person-plus-fill.me-2
+              | Đăng ký tài khoản
+
+            if error
+              p.text-danger.text-center= error
+
+            form(method="POST" action="/register" enctype="multipart/form-data")
+              .mb-3
+                label.form-label(for="username") Tên đăng nhập
+                input.form-control(type="text" id="username" name="username" required)
+
+              .mb-3
+                label.form-label(for="fullName") Họ và tên
+                input.form-control(type="text" id="fullName" name="fullName" required)
+
+              .mb-3
+                label.form-label(for="email") Email
+                input.form-control(type="email" id="email" name="email" required)
+
+              //- .mb-3
+              //-   label.form-label(for="password") Mật khẩu
+              //-   input.form-control(type="password" id="password" name="password" required)
+              .mb-3
+                label.form-label(for="password") Mật khẩu
+                .input-group
+                  input.form-control(
+                    type="password"
+                    id="password"
+                    name="password"
+                    required
+                  )
+                  span.input-group-text(
+                    style="cursor:pointer"
+                    onclick="togglePassword()"
+                  )
+                    i.bi.bi-eye(id="toggleIcon")
+
+              .mb-3
+                label.form-label(for="birthDate") Ngày sinh
+                input.form-control(type="date", name="birthDate", id="birthDate")
+              
+              .mb-3
+                label.form-label(for="address") Địa chỉ
+                input.form-control(type="text", name="address", id="address")
+              .mb-3
+                label.form-label Lớp
+                select.form-select(name="gradeId" id="gradeSelect" required)
+                  option(value="") Chọn lớp
+                  each gs in grades
+                    option(value=gs._id)= `${gs.gradeName}`
+
+              .mb-3
+                label.form-label(for="faceImage") Ảnh khuôn mặt
+                input.form-control(type="file" id="faceImage" name="faceImage" accept="image/*" required)
+
+              // Hidden field chứa vector khuôn mặt sau khi quét
+              input(type="hidden" name="faceVector" id="faceVector")
+
+              button.btn.btn-primary.w-100(type="submit")
+                i.bi.bi-box-arrow-in-right.me-2
+                | Đăng ký
+
+            .text-center.mt-3
+              a(href="/login").text-decoration-none Quay lại đăng nhập
+
+    script(src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js")
+    script.
+      history.pushState(null, null, location.href);
+      window.onpopstate = function () {
+        history.go(1);
+      }
+    script.
+      function togglePassword() {
+        const passwordInput = document.getElementById('password');
+        const icon = document.getElementById('toggleIcon');
+
+        if (passwordInput.type === 'password') {
+          passwordInput.type = 'text';
+          icon.classList.remove('bi-eye');
+          icon.classList.add('bi-eye-slash');
+        } else {
+          passwordInput.type = 'password';
+          icon.classList.remove('bi-eye-slash');
+          icon.classList.add('bi-eye');
+        }
+      }

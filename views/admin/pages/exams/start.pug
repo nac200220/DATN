@@ -1,0 +1,28 @@
+extends ../../layout/default2.pug
+
+block page-title
+  h2.text-primary.bi.bi-pencil-square Bắt đầu làm bài thi
+
+block content
+  .card.shadow.p-4
+    h4.mb-3.text-center.text-success= exam.examName
+    p.mb-1
+      b Lớp - Môn:
+      |  #{exam.gradeSubjectId ? exam.gradeSubjectId.gradeId.gradeName + ' - ' + exam.gradeSubjectId.subjectId.subjectName : '—'}
+    p.mb-1
+      b Bộ câu hỏi:
+      |  #{exam.questionBankId ? exam.questionBankId.name : '—'}
+    p.mb-1
+      b Thời gian làm bài:
+      |  #{exam.duration} phút
+    p.mb-3
+      b Số câu hỏi:
+      |  #{exam.numMultipleChoice + exam.numTrueFalse + exam.numShortAnswer}
+
+    .text-center.mt-4
+      a.btn.btn-success.btn-lg(href=`${prefixadmin}/exams/do/${exam._id}`)
+        i.bi.bi-play-circle.me-1
+        |  Bắt đầu thi
+      a.btn.btn-warning.btn-lg.ms-2(href=`${prefixadmin}/exams`)
+        i.bi.bi-arrow-left-circle.me-1
+        |  Quay lại

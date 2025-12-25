@@ -1,0 +1,50 @@
+extends ../../layout/default2.pug
+
+block page-title
+  h2 Sửa Môn học
+
+block content
+  form(action=`${prefixadmin}/subjects/edit/${subject._id}?_method=PATCH`, method="POST")
+    .mb-3
+      label(for="subjectName") Tên môn học
+      input.form-control(type="text" name="subjectName" value=subject.subjectName required)
+
+    .mb-3
+      label(for="description") Mô tả
+      textarea.form-control(name="description" rows="3")= subject.description
+
+    .mb-3
+      label(for="icon") Biểu tượng (nhập kiểu gì cũng được: `bi bi-book`, `book`, `bi-book`...)
+      .input-group
+        input.form-control#iconInput(type="text" name="icon" value=subject.icon)
+        span.input-group-text
+          i#iconPreview(class=subject.icon)
+      small.text-muted Ví dụ: `book`, `bi bi-calculator`, `bi-pencil-square`...
+
+    .mb-3
+      label.form-label(for="grades") Chọn lớp
+      select.form-select(name="grades" required)
+        option(value="" disabled selected) -- Chọn lớp --
+        each grade in grades
+          option(
+            value=grade._id 
+            selected=(subject.gradeIds && subject.gradeIds.includes(grade._id.toString()))
+          ) #{grade.gradeName}
+
+    .mt-4
+      button.btn.btn-primary(type="submit") Cập nhật
+      a.btn.btn-secondary.ms-2(href=`${prefixadmin}/subjects`) Hủy
+
+  script.
+    const input = document.getElementById('iconInput');
+    const preview = document.getElementById('iconPreview');
+    input.addEventListener('input', function() {
+      let val = input.value.trim();
+      if (!val) {
+        preview.className = 'bi bi-book';
+      } else if (!val.startsWith('bi')) {
+        preview.className = val.startsWith('bi-') ? `bi ${val}` : `bi bi-${val}`;
+      } else {
+        preview.className = val;
+      }
+    });

@@ -1,0 +1,40 @@
+{
+  "name": "datn",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "start": "nodemon --inspect index.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "devDependencies": {
+    "nodemon": "^3.1.10"
+  },
+  "dependencies": {
+    "@google/generative-ai": "^0.24.1",
+    "@vladmandic/face-api": "^1.7.15",
+    "axios": "^1.13.2",
+    "bcrypt": "^6.0.0",
+    "body-parser": "^2.2.0",
+    "canvas": "^3.2.0",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^17.2.3",
+    "env": "^0.0.2",
+    "express": "^5.1.0",
+    "express-flash": "^0.0.2",
+    "express-session": "^1.18.2",
+    "mammoth": "^1.11.0",
+    "method-override": "^3.0.0",
+    "mongoose": "^8.19.1",
+    "mongoose-slug-updater": "^3.3.0",
+    "multer": "^2.0.2",
+    "node-cron": "^4.2.1",
+    "open": "^11.0.0",
+    "pug": "^3.0.3",
+    "qrcode": "^1.5.4",
+    "tinymce": "^8.1.2"
+  }
+}

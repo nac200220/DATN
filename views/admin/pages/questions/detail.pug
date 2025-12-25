@@ -1,0 +1,155 @@
+extends ../../layout/default2.pug
+
+block page-title
+  h2 👁️ Chi tiết câu hỏi
+
+block content
+  .card.shadow-sm.rounded-3
+    .card-body
+      h4.text-primary.mb-4 Thông tin câu hỏi
+
+      - const subjectName = question.gradeSubjectId?.subjectId?.subjectName || 'Không rõ';
+      - const gradeName = question.gradeSubjectId?.gradeId?.gradeName || 'Không rõ';
+
+      dl.row.mb-0
+        dt.col-sm-3.text-muted Môn học - Lớp:
+        dd.col-sm-9 #{subjectName} - #{gradeName}
+
+        dt.col-sm-3.text-muted Nội dung câu hỏi:
+        //-dd.col-sm-9 #{question.questionText}
+
+        dd.col-sm-9
+          p.mb-2 #{question.questionText}
+          if question.questionImage
+            img.img-fluid.rounded.border.mt-2(
+              src=question.questionImage
+              style="max-width: 400px"
+            )
+
+        dt.col-sm-3.text-muted Loại câu hỏi:
+        dd.col-sm-9 #{question.questionType === 'multiple_choice' ? 'Trắc nghiệm' : question.questionType === 'true_false' ? 'Đúng / Sai' : 'Trả lời ngắn'}
+
+        dt.col-sm-3.text-muted Mức độ:
+        dd.col-sm-9 #{question.mucDo}
+
+        dt.col-sm-3.text-muted Điểm:
+        dd.col-sm-9 #{question.score}
+
+        dt.col-sm-3.text-muted Thẻ chủ đề:
+        - const tagsDisplay = question.tags && question.tags.length ? question.tags.join(', ') : 'Không có'
+        dd.col-sm-9= tagsDisplay
+
+      hr.my-4
+
+      if question.questionType === 'multiple_choice'
+        h5.text-success.mb-3 Đáp án trắc nghiệm
+        ul.list-group.list-group-flush
+          each opt in question.options
+            li.list-group-item #{opt.label}. #{opt.text}
+        p.mt-3
+          strong.text-primary Đáp án đúng: 
+          span.badge.bg-success.ms-2 #{question.correctAnswer}
+
+      else if question.questionType === 'true_false'
+        h5.text-success.mb-3 Các mệnh đề đúng / sai
+        ul.list-group.list-group-flush
+          each sub, idx in question.subQuestions
+            li.list-group-item
+              strong #{String.fromCharCode(97 + idx)}. 
+              | #{sub.text} — 
+              span(class=sub.isTrue ? 'text-success fw-bold' : 'text-danger fw-bold') #{sub.isTrue ? 'Đúng' : 'Sai'}
+
+      else if question.questionType === 'short_answer'
+        h5.text-success.mb-3 Đáp án
+        p.lead.text-primary #{question.correctAnswer || 'Không có'}
+
+  a.btn.btn-warning.mt-4(href=`${prefixadmin}/questions`)
+    i.bi.bi-arrow-left-circle.me-1
+    | Quay lại
+
+//- extends ../../layout/default2.pug
+
+//- block page-title
+//-   h2 👁️ Chi tiết câu hỏi
+
+//- block content
+//-   .card.shadow-sm.rounded-3
+//-     .card-body
+//-       h4.text-primary.mb-4 Thông tin câu hỏi
+
+//-       - const subjectName = question.gradeSubjectId?.subjectId?.subjectName || 'Không rõ';
+//-       - const gradeName = question.gradeSubjectId?.gradeId?.gradeName || 'Không rõ';
+
+//-       dl.row.mb-0
+//-         dt.col-sm-3.text-muted Môn học - Lớp:
+//-         dd.col-sm-9 #{subjectName} - #{gradeName}
+
+//-         dt.col-sm-3.text-muted Nội dung câu hỏi:
+//-         dd.col-sm-9
+//-           p.mb-2 #{question.questionText}
+//-           if question.questionImage
+//-             img.img-fluid.rounded.border.mt-2(
+//-               src=question.questionImage
+//-               style="max-width: 400px"
+//-             )
+
+//-         dt.col-sm-3.text-muted Loại câu hỏi:
+//-         dd.col-sm-9 #{question.questionType === 'multiple_choice' ? 'Trắc nghiệm' : question.questionType === 'true_false' ? 'Đúng / Sai' : 'Trả lời ngắn'}
+
+//-         dt.col-sm-3.text-muted Mức độ:
+//-         dd.col-sm-9 #{question.mucDo}
+
+//-         dt.col-sm-3.text-muted Điểm:
+//-         dd.col-sm-9 #{question.score}
+
+//-         dt.col-sm-3.text-muted Thẻ chủ đề:
+//-         - const tagsDisplay = question.tags?.length ? question.tags.join(', ') : 'Không có'
+//-         dd.col-sm-9= tagsDisplay
+
+//-       hr.my-4
+
+//-       // ===== TRẮC NGHIỆM =====
+//-       if question.questionType === 'multiple_choice'
+//-         h5.text-success.mb-3 Đáp án trắc nghiệm
+//-         ul.list-group.list-group-flush
+//-           each opt in question.options
+//-             li.list-group-item
+//-               p.mb-1
+//-                 strong #{opt.label}. 
+//-                 | #{opt.text}
+//-               if opt.image
+//-                 img.img-fluid.rounded.border.mt-2(
+//-                   src=opt.image
+//-                   style="max-width: 300px"
+//-                 )
+
+//-         p.mt-3
+//-           strong.text-primary Đáp án đúng:
+//-           span.badge.bg-success.ms-2 #{question.correctAnswer}
+
+//-       // ===== ĐÚNG / SAI =====
+//-       else if question.questionType === 'true_false'
+//-         h5.text-success.mb-3 Các mệnh đề đúng / sai
+//-         ul.list-group.list-group-flush
+//-           each sub, idx in question.subQuestions
+//-             li.list-group-item
+//-               p.mb-1
+//-                 strong #{String.fromCharCode(97 + idx)}. 
+//-                 | #{sub.text}
+//-               if sub.image
+//-                 img.img-fluid.rounded.border.mt-2(
+//-                   src=sub.image
+//-                   style="max-width: 300px"
+//-                 )
+//-               span.d-block.mt-2(
+//-                 class=sub.isTrue ? 'text-success fw-bold' : 'text-danger fw-bold'
+//-               ) #{sub.isTrue ? 'Đúng' : 'Sai'}
+
+//-       // ===== TỰ LUẬN =====
+//-       else if question.questionType === 'short_answer'
+//-         h5.text-success.mb-3 Đáp án
+//-         p.lead.text-primary #{question.correctAnswer || 'Không có'}
+
+//-   a.btn.btn-warning.mt-4(href=`${prefixadmin}/questions`)
+//-     i.bi.bi-arrow-left-circle.me-1
+//-     | Quay lại

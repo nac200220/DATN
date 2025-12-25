@@ -1,0 +1,15 @@
+extends ../../layout/default.pug
+
+block content
+  .container-xxl.py-5
+    .container
+      h3.text-center.text-primary.mb-4 Chọn lớp
+      form(action="/client/classes/change" method="POST")
+        select.form-select(name="gradeId" required)
+          option(value="" disabled selected) Chọn lớp
+          each grade in grades
+            option(
+              value=grade._id 
+              selected=(grade._id.toString() === currentGradeId)
+            ) #{grade.gradeName}
+        button.btn.btn-primary.mt-3(type="submit") Lưu

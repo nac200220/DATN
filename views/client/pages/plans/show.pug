@@ -1,0 +1,40 @@
+extends ../../layout/default
+
+block content
+  .container.py-5
+    .row
+      .col-md-8
+        h2 #{plan.name}
+        p #{plan.description}
+        p
+          strong Giá:
+          |  #{plan.price.toLocaleString('vi-VN')} VNĐ
+        p Thời hạn: #{plan.durationDays} ngày
+
+        // ===== LOGIC HIỂN THỊ NÚT THANH TOÁN =====
+        - const currentPlan = user?.plan || 'free'
+        - let canBuy = false
+        - let reason = ''
+
+        if currentPlan === 'free'
+          - canBuy = true
+        else if currentPlan === 'pro' && plan.key === 'vip'
+          - canBuy = true
+        else if currentPlan === 'pro' && plan.key === 'pro'
+          - reason = 'Bạn đang sử dụng gói PRO'
+        else if currentPlan === 'vip'
+          - reason = 'Bạn đang sử dụng gói VIP cao nhất'
+
+        if canBuy
+          a.btn.btn-success(
+            href=`/client/vnp/card?plan=${plan.key}&amount=${plan.price}`
+          ) Thanh toán qua VNPAY
+        else
+          p.text-warning.mt-3
+            i.bi.bi-info-circle.me-1
+            | #{reason}
+
+      .col-md-4
+        p.text-muted
+          | Nhấn "Thanh toán" để thực hiện mua gói.
+

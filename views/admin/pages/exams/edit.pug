@@ -1,0 +1,243 @@
+extends ../../layout/default2.pug
+
+block page-title
+  h2
+    i.bi.bi-pencil.me-2
+    | Sửa Bài Thi
+
+block content
+  form(action=`${prefixadmin}/exams/edit/${exam._id}` method="POST")
+
+    .mb-3
+      label.form-label Tên bài thi
+      input.form-control(
+        type="text"
+        name="examName"
+        required
+        value=exam.examName
+      )
+
+    .mb-3
+      label.form-label Lớp - Môn
+      select.form-select(name="gradeSubjectId" id="gradeSelect" required)
+        option(value="") Chọn lớp - môn
+        each gs in gradeSubjects
+          if String(gs._id) === String(exam.gradeSubjectId._id)
+            option(value=gs._id selected)= `${gs.gradeId.gradeName} - ${gs.subjectId.subjectName}`
+          else
+            option(value=gs._id)= `${gs.gradeId.gradeName} - ${gs.subjectId.subjectName}`
+    
+    .mb-3
+      label.form-label Gói bài thi
+      select.form-select(name="packageLevel" id="packageSelect" required)
+        option(value="") Chọn gói
+        option(value="free" selected=exam.packageLevel==="free") Free
+        option(value="pro"  selected=exam.packageLevel==="pro") Pro
+        option(value="vip"  selected=exam.packageLevel==="vip") VIP
+
+    .mb-3
+      label.form-label Bộ câu hỏi
+      select.form-select(name="questionBankId" id="questionBankSelect" required)
+        if questionBanks.length
+          each qb in questionBanks
+            if String(qb._id) === String(exam.questionBankId._id)
+              option(value=qb._id selected)= qb.name
+            else
+              option(value=qb._id)= qb.name
+        else
+          option(value="") Không có bộ câu hỏi nào
+
+    //- .mb-3
+    //-   label.form-label Người tạo
+    //-   select.form-select(name="createdBy" required)
+    //-     option(value="") Chọn người tạo
+    //-     each u in users
+    //-       if exam.createdBy && String(u._id) === String(exam.createdBy._id)
+    //-         option(value=u._id selected)= u.fullName
+    //-       else
+    //-         option(value=u._id)= u.fullName
+
+    .mb-3
+      label.form-label Thời gian thi (phút)
+      input.form-control(
+        type="number"
+        name="duration"
+        min="1"
+        required
+        value=exam.duration
+      )
+
+    .row
+      .col-md-4
+        label.form-label Số câu trắc nghiệm
+        input.form-control(
+          type="number"
+          name="numMultipleChoice"
+          min="0"
+          value=exam.numMultipleChoice
+        )
+
+      .col-md-4
+        label.form-label Số câu đúng/sai
+        input.form-control(
+          type="number"
+          name="numTrueFalse"
+          min="0"
+          value=exam.numTrueFalse
+        )
+
+      .col-md-4
+        label.form-label Số câu tự luận
+        input.form-control(
+          type="number"
+          name="numShortAnswer"
+          min="0"
+          value=exam.numShortAnswer
+        )
+
+    .row.mt-4
+
+      .col-md-4
+        h5 Trắc nghiệm theo mức độ
+
+        label.form-label Nhận biết
+        input.form-control(
+          type="number"
+          name="mcLevels_nhanbiet"
+          min="0"
+          value=(exam.multipleChoiceLevels && exam.multipleChoiceLevels.nhanbiet) || 0
+        )
+
+        label.form-label Thông hiểu
+        input.form-control(
+          type="number"
+          name="mcLevels_thonghieu"
+          min="0"
+          value=(exam.multipleChoiceLevels && exam.multipleChoiceLevels.thonghieu) || 0
+        )
+
+        label.form-label Vận dụng
+        input.form-control(
+          type="number"
+          name="mcLevels_vandung"
+          min="0"
+          value=(exam.multipleChoiceLevels && exam.multipleChoiceLevels.vandung) || 0
+        )
+
+        label.form-label Vận dụng cao
+        input.form-control(
+          type="number"
+          name="mcLevels_vandungcao"
+          min="0"
+          value=(exam.multipleChoiceLevels && exam.multipleChoiceLevels.vandungcao) || 0
+        )
+
+      .col-md-4
+        h5 Đúng / Sai theo mức độ
+
+        label.form-label Nhận biết
+        input.form-control(
+          type="number"
+          name="tfLevels_nhanbiet"
+          min="0"
+          value=(exam.trueFalseLevels && exam.trueFalseLevels.nhanbiet) || 0
+        )
+
+        label.form-label Thông hiểu
+        input.form-control(
+          type="number"
+          name="tfLevels_thonghieu"
+          min="0"
+          value=(exam.trueFalseLevels && exam.trueFalseLevels.thonghieu) || 0
+        )
+
+        label.form-label Vận dụng
+        input.form-control(
+          type="number"
+          name="tfLevels_vandung"
+          min="0"
+          value=(exam.trueFalseLevels && exam.trueFalseLevels.vandung) || 0
+        )
+
+        label.form-label Vận dụng cao
+        input.form-control(
+          type="number"
+          name="tfLevels_vandungcao"
+          min="0"
+          value=(exam.trueFalseLevels && exam.trueFalseLevels.vandungcao) || 0
+        )
+
+      .col-md-4
+        h5 Tự luận theo mức độ
+
+        label.form-label Nhận biết
+        input.form-control(
+          type="number"
+          name="saLevels_nhanbiet"
+          min="0"
+          value=(exam.shortAnswerLevels && exam.shortAnswerLevels.nhanbiet) || 0
+        )
+
+        label.form-label Thông hiểu
+        input.form-control(
+          type="number"
+          name="saLevels_thonghieu"
+          min="0"
+          value=(exam.shortAnswerLevels && exam.shortAnswerLevels.thonghieu) || 0
+        )
+
+        label.form-label Vận dụng
+        input.form-control(
+          type="number"
+          name="saLevels_vandung"
+          min="0"
+          value=(exam.shortAnswerLevels && exam.shortAnswerLevels.vandung) || 0
+        )
+
+        label.form-label Vận dụng cao
+        input.form-control(
+          type="number"
+          name="saLevels_vandungcao"
+          min="0"
+          value=(exam.shortAnswerLevels && exam.shortAnswerLevels.vandungcao) || 0
+        )
+
+    button.btn.btn-primary.mt-3(type="submit") Cập nhật
+    a.btn.btn-secondary.ms-2.mt-3(href=`${prefixadmin}/exams`) Quay lại
+
+  script.
+    document.getElementById("gradeSelect").addEventListener("change", async (e) => {
+      const gradeId = e.target.value;
+      const bankSelect = document.getElementById("questionBankSelect");
+      bankSelect.innerHTML = '<option value="">Đang tải...</option>';
+
+      if (!gradeId) {
+        bankSelect.innerHTML = '<option value="">Chọn lớp - môn trước</option>';
+        bankSelect.disabled = true;
+        return;
+      }
+
+      try {
+        const res = await fetch(`/admin/questionbanks/by-grade/${gradeId}`);
+        const data = await res.json();
+
+        if (!data.success || !data.questionBanks.length) {
+          bankSelect.innerHTML = '<option value="">Không có bộ câu hỏi nào</option>';
+          bankSelect.disabled = true;
+          return;
+        }
+
+        bankSelect.disabled = false;
+        bankSelect.innerHTML = '<option value="">Chọn bộ câu hỏi</option>';
+        data.questionBanks.forEach((qb) => {
+          const opt = document.createElement("option");
+          opt.value = qb._id;
+          opt.textContent = qb.name;
+          bankSelect.appendChild(opt);
+        });
+      } catch (err) {
+        console.error("Lỗi khi tải bộ câu hỏi:", err);
+        bankSelect.innerHTML = '<option value="">Lỗi khi tải dữ liệu</option>';
+        bankSelect.disabled = true;
+      }
+    });

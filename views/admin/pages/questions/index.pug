@@ -1,0 +1,139 @@
+extends ../../layout/default2.pug
+
+block page-title
+  h2.text-primary 📋 Danh sách câu hỏi
+
+block content
+  a.btn.btn-success.mb-3(href=`${prefixadmin}/questions/create`)
+    i.bi.bi-plus-circle.me-1
+    | Thêm câu hỏi mới
+  form#filterForm(method="GET")
+    .card.mb-4.shadow-sm
+      .card-header.bg-primary.text-white.py-2
+        strong Bộ lọc câu hỏi
+
+      .card-body
+        .row.g-3.align-items-end
+          .col-md-4
+            label.form-label.mb-1 Loại câu hỏi
+            .d-flex.gap-3
+              label
+                input(type="radio" name="questionType" value="" onchange="this.form.submit()" checked=(questionType===''))
+                span.ms-1 Tất cả
+              label
+                input(type="radio" name="questionType" value="multiple_choice" onchange="this.form.submit()" checked=(questionType==='multiple_choice'))
+                span.ms-1 Trắc nghiệm
+              label
+                input(type="radio" name="questionType" value="true_false" onchange="this.form.submit()" checked=(questionType==='true_false'))
+                span.ms-1 Đúng / Sai
+              label
+                input(type="radio" name="questionType" value="short_answer" onchange="this.form.submit()" checked=(questionType==='short_answer'))
+                span.ms-1 Trả lời ngắn
+
+          .col-md-4
+            label.form-label.mb-1 Tìm theo nội dung
+            input#search.form-control(
+              type="text"
+              name="search"
+              placeholder="Nhập nội dung câu hỏi..."
+              value=search
+            )
+
+          .col-md-4.d-flex.align-items-end.gap-2
+            button.btn.btn-primary(type="submit" style="min-width:90px")
+              i.bi.bi-search.me-1
+              | Tìm
+            button#resetFilter.btn.btn-secondary(type="button" style="min-width:90px")
+              i.bi.bi-x-circle.me-1
+              | Xóa
+
+
+
+  table.table.table-bordered.table-hover
+    thead.table-primary
+      tr
+        th #
+        th Môn học - Lớp
+        th Bài học
+        th Nội dung câu hỏi
+        th Loại
+        th Mức độ
+        th Điểm
+        th Thao tác
+    tbody
+      each q, index in questions
+        tr
+          //td #{(currentPage-1)*8 + index +1}
+          td.text-center #{index + 1 + (currentPage - 1) * limit}
+          td
+            - const subjectName = q.gradeSubjectId?.subjectId?.subjectName || 'Không rõ';
+            - const gradeName = q.gradeSubjectId?.gradeId?.gradeName || 'Không rõ';
+            | #{subjectName} - #{gradeName}
+          td #{q.lessonId && q.lessonId.name ? q.lessonId.name : 'Không rõ'}
+          td #{q.questionText}
+          td
+            if q.questionType === "multiple_choice"
+              | Trắc nghiệm
+            else if q.questionType === "true_false"
+              | Đúng / Sai
+            else
+              | Trả lời ngắn
+          td #{q.mucDo}
+          td #{q.score}
+          td
+            a.btn.btn-sm.btn-info(href=`${prefixadmin}/questions/detail/${q._id}`)
+              i.bi.bi-eye-fill
+            a.btn.btn-sm.btn-primary.ms-1(href=`${prefixadmin}/questions/edit/${q._id}`)
+              i.bi.bi-pencil-fill
+            a.btn.btn-sm.btn-danger.ms-1(href="javascript:void(0)" onclick=`confirmDelete('${q._id}')`)
+              i.bi.bi-trash-fill
+
+  if totalPages > 1
+    div.d-flex.justify-content-center.mt-3
+      nav
+        ul.pagination
+          li.page-item(class=(currentPage === 1 ? 'disabled' : ''))
+            a.page-link(
+              href=`?page=${currentPage-1}&search=${search}&questionType=${questionType || ''}`
+              tabindex=(currentPage === 1 ? '-1' : '0')
+            )
+              i.bi.bi-chevron-left
+
+
+          - for (let p = 1; p <= totalPages; p++)
+            li.page-item(class=(p === currentPage ? 'active' : ''))
+              a.page-link(href=`?page=${p}&search=${search}&questionType=${questionType || ''}`) #{p}
+
+
+          li.page-item(class=(currentPage === totalPages ? 'disabled' : ''))
+            a.page-link(
+              href=`?page=${currentPage+1}&search=${search}&questionType=${questionType || ''}`
+              tabindex=(currentPage === totalPages ? '-1' : '0')
+            )
+              i.bi.bi-chevron-right
+
+
+  script(src="https://cdn.jsdelivr.net/npm/sweetalert2@11")
+
+  script.
+    function confirmDelete(id) {
+      Swal.fire({
+        title: 'Bạn có chắc muốn xóa?',
+        text: "Hành động này không thể hoàn tác!",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Có, xóa đi!',
+        cancelButtonText: 'Hủy'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          window.location.href = `questions/delete/${id}`;
+        }
+      })
+    }
+
+  
+    document.getElementById('resetFilter').addEventListener('click', () => {
+      window.location.href = window.location.pathname;
+    });

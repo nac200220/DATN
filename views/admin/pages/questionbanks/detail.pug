@@ -1,0 +1,63 @@
+extends ../../layout/default2.pug
+
+block page-title
+  h2.text-primary.bi.bi-collection-fill Chi tiết Ngân hàng Câu hỏi
+
+block content
+  .container.mt-4
+    .card.shadow-sm.mb-4
+      .card-body
+        h3.text-center.text-primary.fw-bold.mb-3= questionBank.name
+        .row.mb-3
+          .col-md-6
+            p.mb-1
+              strong.bi.bi-journal-text.me-2   Lớp - Môn:
+              | #{questionBank.gradeSubjectId ? `${questionBank.gradeSubjectId.subjectId.subjectName} - ${questionBank.gradeSubjectId.gradeId.gradeName}` : '—'}
+          .col-md-6
+            p.mb-1
+              strong.bi.bi-person-circle.me-2  Người tạo:
+              | #{questionBank.createdBy ? questionBank.createdBy.fullName : '—'}
+        .row
+          .col-md-6
+            p.mb-1
+              strong.bi.bi-calendar-event.me-2  Ngày tạo:
+              | #{questionBank.createdAt ? questionBank.createdAt.toLocaleDateString('vi-VN') : '—'}
+          .col-md-6
+            p.mb-1
+              strong.bi.bi-question-circle.me-2  Tổng số câu hỏi:
+              | #{questionBank.questions ? questionBank.questions.length : 0}
+
+    // 🧩 Danh sách câu hỏi
+    .card.shadow-sm
+      .card-header.bg-primary.text-white.fw-bold.d-flex.align-items-center
+        i.bi.bi-list-ul.me-2
+        | Danh sách Câu hỏi
+      .card-body(style="max-height: 500px; overflow-y: auto; background-color: #f9f9f9; border-radius: 10px;")
+        if questionBank.questions && questionBank.questions.length
+          table.table.table-hover.align-middle
+            thead.table-light
+              tr.text-center
+                th(style="width: 60px") #
+                th(style="width: 60%") Câu hỏi
+                th(style="width: 40%") Loại câu hỏi
+            tbody
+              each q, index in questionBank.questions
+                tr
+                  td.text-center.fw-bold= index + 1
+                  td= q.questionText
+                  td.text-center
+                    if q.questionType === 'multiple_choice'
+                      span.badge.bg-info.bi.bi-check2-square Trắc nghiệm
+                    else if q.questionType === 'true_false'
+                      span.badge.bg-success.bi.bi-toggle-on Đúng / Sai
+                    else if q.questionType === 'short_answer'
+                      span.badge.bg-warning.text-dark.bi.bi-pencil-square Trả lời ngắn
+                    else
+                      span.badge.bg-secondary.bi.bi-question Khác
+        else
+          p.text-muted.text-center.mb-0 Không có câu hỏi nào trong ngân hàng này.
+
+    .text-center.mt-4
+      a.btn.btn-warning.btn-lg.rounded-pill(href=`${prefixadmin}/questionbanks`)
+        i.bi.bi-arrow-left-circle.me-1
+        | Quay lại danh sách

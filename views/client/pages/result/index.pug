@@ -1,0 +1,25 @@
+extends ../../layout/default.pug
+
+block content
+  .container-xxl.py-5
+    h2.text-center.text-primary.mb-4 Lịch sử làm bài
+    if histories.length
+      table.table.table-bordered
+        thead
+          tr
+            th STT
+            th Bài thi
+            th Thời gian làm
+            th Điểm
+            th Thao tác
+        tbody
+          each history, i in histories
+            tr
+              td #{i + 1}
+              td #{history.examId.examName} 
+              td #{history.submittedAt ? new Date(history.submittedAt).toLocaleString() : '-'}
+              td #{history.totalScore || 0} / #{history.maxScore || 0}
+              td
+                a.btn.btn-primary(href=`/client/results/detail/${history._id}`) Xem chi tiết
+    else
+      p.text-center Bạn chưa làm bài nào.

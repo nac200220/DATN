@@ -1,0 +1,83 @@
+extends ../../layout/default2.pug
+
+block page-title
+  h2 Quản lý thanh thực đơn
+
+block content
+  .d-flex.justify-content-start.mb-3
+    a.btn.btn-success(href=`${prefixadmin}/adminmenu/create`)
+      i.bi.bi-plus-circle.me-2
+      | Thêm thanh thực đơn
+
+  section.section.dashboard
+    .row
+      .col-12
+        .card
+          .card-body.mt-4
+            table.table.table-borderless.table-striped
+              thead
+                tr
+                  th.text-center #
+                  th.text-center Tên menu
+                  th.text-center Mức độ
+                  th.text-center ID cha
+                  th.text-center Thứ tự
+                  th.text-center Icon
+                  th.text-center Trạng thái
+                  th.text-center Chức năng
+              tbody
+                each item, index in menus
+                  tr
+                    td.text-center #{index + 1 + (currentPage - 1) * 10}
+                    td.text-center #{item.TenMenuAd}
+                    td.text-center #{item.MucDo}
+                    td.text-center #{item.IdCha}
+                    td.text-center #{item.ThuTu}
+                    td.text-center
+                      i(class=item.Icon)
+                    td.text-center
+                      if item.HoatDong == 1
+                        span.badge.bg-success Bật
+                      else
+                        span.badge.bg-secondary Tắt
+                    td.text-center
+                      a.btn.btn-primary.btn-sm(
+                        href=`${prefixadmin}/adminmenu/edit/${item._id}`
+                      )
+                        i.bi.bi-pencil
+                      a.btn.btn-danger.btn-sm.ms-1(
+                        href="javascript:void(0)"
+                        onclick=`confirmDelete('${item._id}')`
+                      )
+                        i.bi.bi-trash
+
+  // Phân trang
+  if totalPages > 1
+    nav.mt-4
+      ul.pagination.justify-content-center
+        li.page-item(class=(currentPage === 1 ? 'disabled' : ''))
+          a.page-link(href=`?page=${currentPage - 1}`) Trước
+
+        each page in [...Array(totalPages).keys()].map(x => x + 1)
+          li.page-item(class=(page === currentPage ? 'active' : ''))
+            a.page-link(href=`?page=${page}`) #{page}
+
+        li.page-item(class=(currentPage === totalPages ? 'disabled' : ''))
+          a.page-link(href=`?page=${currentPage + 1}`) Tiếp
+
+  script(src="https://cdn.jsdelivr.net/npm/sweetalert2@11")
+  script.
+    function confirmDelete(id) {
+      Swal.fire({
+        title: 'Xóa menu?',
+        text: 'Menu sẽ bị tắt (HoatDong = 0)',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Xóa',
+        cancelButtonText: 'Hủy'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          window.location.href = `${prefixadmin}/adminmenu/delete/${id}`;
+        }
+      })
+    }

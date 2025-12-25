@@ -1,0 +1,158 @@
+extends ../../layout/default2
+
+block content
+  .container.py-4
+
+    h1.text-primary.fw-bold.mb-4
+      i.bi.bi-bar-chart-line.me-2
+      | Thống kê bài thi
+
+    .row.mb-4.pt-4
+      .col-md-3
+        .card.shadow-sm.text-center
+          .card-body.py-4
+            h6.text-muted Tổng bài nộp
+            h3.text-primary #{dashboard.totalSubmissions}
+
+      .col-md-3
+        .card.shadow-sm.text-center
+          .card-body.py-4
+            h6.text-muted Học sinh tham gia
+            h3.text-success #{dashboard.uniqueUsers}
+
+      .col-md-3
+        .card.shadow-sm.text-center
+          .card-body.py-4
+            h6.text-muted Điểm trung bình
+            h3.text-warning #{dashboard.avgScore}
+
+      .col-md-3
+        .card.shadow-sm.text-center
+          .card-body.py-4
+            h6.text-muted Chưa đạt
+            h3.text-danger #{dashboard.failCount}
+      .col-md-3
+        .card.shadow-sm.text-center
+          .card-body.py-4
+            h6.text-muted Tỉ lệ đạt
+            h3.text-success #{dashboard.passRate}%
+
+
+    .card.shadow-sm.mb-4
+      .card-header.bg-primary.text-white.py-2
+        | Lọc theo thời gian
+
+      .card-body
+        form(method="get")
+          .row.g-3.align-items-end
+            .col-md-4
+              label.form-label Từ ngày
+              input.form-control(type="date" name="from" value=from)
+
+            .col-md-4
+              label.form-label Đến ngày
+              input.form-control(type="date" name="to" value=to)
+
+            .col-md-2.d-grid
+              button.btn.btn-primary(type="submit")
+                i.bi.bi-search.me-1
+                | Lọc
+
+            .col-md-2.d-grid
+              button#resetFilter.btn.btn-secondary(type="button")
+                i.bi.bi-x-circle.me-1
+                | Xóa lọc
+
+    if results.length === 0
+      .alert.alert-info.mt-3
+        i.bi.bi-info-circle.me-2
+        | Không có bài thi nào trong khoảng thời gian đã chọn.
+
+    else
+
+      .card.shadow-sm.mb-4
+        .card-header.bg-light.fw-bold
+          | Biểu đồ điểm trung bình theo bài thi
+        .card-body
+          canvas#scoreChart(height="120")
+      
+      .card.shadow-sm.mb-4
+        .card-header.fw-bold
+          i.bi.bi-trophy.me-2
+          | Top bài thi được làm nhiều nhất
+        .card-body
+          if topExams.length === 0
+            p.text-muted Không có dữ liệu.
+          else
+            table.table.table-bordered.align-middle
+              thead.table-warning
+                tr
+                  th STT
+                  th Tên bài thi
+                  th Số lượt làm
+              tbody
+                each exam, index in topExams
+                  tr
+                    td.text-center #{index + 1}
+                    td #{exam.name}
+                    td.text-center
+                      span.badge.bg-primary #{exam.count}
+
+      .card.shadow-sm
+        .card-body
+          table.table.table-bordered.table-hover.align-middle
+            thead.table-primary
+              tr.text-center
+                th(style="width:50px") #
+                th Học sinh
+                th Email
+                th Bài thi
+                th(style="width:120px") Điểm
+                th(style="width:170px") Ngày nộp
+
+           
+            tbody
+              each r, index in results
+                tr
+                  td.text-center #{index + 1}
+                  td #{r.userId ? r.userId.fullName : ""}
+                  td #{r.userId ? r.userId.email : ""}
+                  td #{r.examId ? r.examId.examName : ""}
+                  td.text-center
+                    span.badge.bg-success
+                      | #{r.totalScore} / #{r.maxScore}
+                  td.text-center
+                    | #{r.submittedAt ? r.submittedAt.toLocaleString("vi-VN") : ""}
+
+
+  script(src="https://cdn.jsdelivr.net/npm/chart.js")
+
+  script.
+
+    document.getElementById('resetFilter').addEventListener('click', () => {
+      window.location.href = window.location.pathname;
+    });
+
+
+    const ctx = document.getElementById('scoreChart');
+    if (ctx) {
+      new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: !{JSON.stringify(chart.labels)},
+          datasets: [{
+            label: 'Điểm trung bình',
+            data: !{JSON.stringify(chart.data)},
+            backgroundColor: '#0d6efd'
+          }]
+        },
+        options: {
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 10
+            }
+          }
+        }
+      });
+    }

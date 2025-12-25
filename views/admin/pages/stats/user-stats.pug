@@ -1,0 +1,110 @@
+extends ../../layout/default2
+
+block content
+  .container.py-4
+    h1.text-primary.fw-bold.mb-4
+      i.bi.bi-people-fill.me-2
+      | Thống kê người dùng
+
+    .row.mb-4.pt-4
+      .col-md-3
+        .card.shadow-sm.text-center
+          .card-body.py-4
+            h6.text-muted Tổng học sinh
+            h3.text-primary #{data.total}
+
+      .col-md-3
+        .card.shadow-sm.text-center
+          .card-body.py-4
+            h6.text-muted Free
+            h3.text-success #{data.free}
+
+      .col-md-3
+        .card.shadow-sm.text-center
+          .card-body.py-4
+            h6.text-muted Pro
+            h3.text-info #{data.pro}
+
+      .col-md-3
+        .card.shadow-sm.text-center
+          .card-body.py-4
+            h6.text-muted VIP
+            h3.text-warning #{data.vip}
+
+ 
+    .card.shadow-sm.mb-4
+      .card-header.fw-bold
+        | Biểu đồ số lượng học sinh theo gói
+      .card-body
+        canvas#planChart(height="120")
+
+    p.text-muted.text-center
+      | Biểu đồ thể hiện số lượng học sinh tương ứng với từng gói dịch vụ.
+
+   
+    h4.mt-4 Danh sách học sinh
+    table.table.table-bordered.table-hover.align-middle
+      thead.table-primary
+        tr
+          th STT
+          th Tên
+          th Email
+          th Gói
+          th Hết hạn
+      tbody
+        each s, index in students
+          tr
+            td.text-center #{index + 1}
+            td #{s.fullName}
+            td #{s.email}
+            td.text-center
+              span.badge(
+                class=s.plan === 'vip' ? 'bg-warning'
+                : s.plan === 'pro' ? 'bg-info'
+                : 'bg-success'
+              ) #{s.plan}
+            td.text-center
+              | #{s.planExpireAt ? s.planExpireAt.toLocaleString("vi-VN") : "--"}
+
+   
+    h4.mt-5.text-danger
+      i.bi.bi-exclamation-triangle.me-2
+      | Học sinh sắp hết hạn gói (7 ngày tới)
+
+    if expiring.length === 0
+      p.text-muted Không có học sinh nào sắp hết hạn.
+    else
+      table.table.table-warning.table-bordered
+        thead
+          tr
+            th Tên
+            th Gói
+            th Hết hạn
+        tbody
+          each e in expiring
+            tr
+              td #{e.fullName}
+              td #{e.plan}
+              td #{e.planExpireAt ? e.planExpireAt.toLocaleString("vi-VN") : "--"}
+
+  script(src="https://cdn.jsdelivr.net/npm/chart.js")
+
+  script.
+    const ctx = document.getElementById('planChart');
+
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: ['Free', 'Pro', 'VIP'],
+        datasets: [{
+          label: 'Số lượng học sinh',
+          data: [!{data.free}, !{data.pro}, !{data.vip}],
+          backgroundColor: ['#198754', '#0dcaf0', '#ffc107']
+        }]
+      },
+      options: {
+        scales: {
+          y: { beginAtZero: true }
+        }
+      }
+    });

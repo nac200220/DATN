@@ -1,0 +1,44 @@
+extends ../../layout/default1.pug
+
+block content
+  .pagetitle
+    h2 Sửa Lớp học
+
+  section.section
+    .row.justify-content-center
+      .col-lg-6
+        .card
+          .card-body
+            h5.card-title Sửa thông tin lớp học
+            form(
+              action=`${prefixadmin}/grades/edit/${grade._id}?_method=PATCH`,
+              method="POST"
+            )
+              
+              
+              .col-12
+                label.form-label(for="gradeName") Tên lớp
+                input.form-control(
+                  type="text",
+                  name="gradeName",
+                  id="gradeName",
+                  required,
+                  value=grade.gradeName
+                )
+              
+              
+              .col-12
+                label.form-label(for="description") Mô tả
+                textarea.form-control(name="description", id="description", rows="3")= grade.description || ''
+
+              
+              .col-12
+                label.form-label(for="deleted") Trạng thái
+                select.form-select(name="deleted", id="deleted")
+                  option(value="false" selected=!grade.deleted) Hoạt động
+                  option(value="true" selected=grade.deleted) Đã xóa
+
+              
+              .col-12.text-center.mt-3
+                button.btn.btn-primary.me-2(type="submit") Lưu
+                a.btn.btn-secondary(href=`${prefixadmin}/grades`) Hủy

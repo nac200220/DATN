@@ -1,0 +1,28 @@
+extends ../../layout/default.pug
+
+block content
+  .container.py-5
+    h3.mb-4 Thông báo của bạn
+
+    if notifications.length === 0
+      p.text-muted Hiện không có thông báo nào.
+    else
+      each noti in notifications
+        .card.mb-3(class= noti.isRead ? "border-secondary" : "border-primary")
+          .card-body
+            // Nội dung thông báo
+            p.mb-2 #{noti.message}
+
+            // Thời gian
+            small.text-muted.d-block.mb-2
+              | Tạo lúc:
+              | #{new Date(noti.createdAt).toLocaleString("vi-VN")}
+
+            // Hàng dưới cùng
+            .d-flex.justify-content-end
+              if !noti.isRead
+                a.btn.btn-sm.btn-primary(
+                  href="/client/notifications/read/" + noti._id
+                ) Đánh dấu đã đọc
+              else
+                span.badge.bg-secondary Đã đọc

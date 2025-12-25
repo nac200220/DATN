@@ -1,0 +1,34 @@
+extends ../../layout/default2.pug
+
+block content
+  .container.mt-4
+    h2.mb-4 Thêm ngân hàng câu hỏi từ file Word
+
+    form(action=`${prefixadmin}/questionbanks/uploadWord` method="POST" enctype="multipart/form-data")
+      .mb-3
+        label.form-label(for="bankName") Tên ngân hàng câu hỏi
+        input#bankName.form-control(type="text" name="bankName" placeholder="Nhập tên ngân hàng..." required)
+
+      .mb-3
+        label.form-label(for="gradeSubjectId") Lớp - Môn
+        select#gradeSubjectId.form-select(name="gradeSubjectId" required)
+          option(value="") -- Chọn lớp - môn --
+          each item in gradeSubjects
+            option(value=item._id)= `${item.gradeId.gradeName} - ${item.subjectId.subjectName}`
+      .mb-3
+        label.form-label(for="packageLevel") Cấp độ gói câu hỏi
+        select#packageLevel.form-select(name="packageLevel" required)
+          option(value="free") Free
+          option(value="pro") Pro
+          option(value="vip") VIP
+
+      .mb-3
+        label.form-label(for="file") Chọn file Word (.docx)
+        input#file.form-control(type="file" name="file" accept=".docx" required)
+
+      button.btn.btn-primary(type="submit")
+        i.bi.bi-upload
+        |  Tải lên
+      a.btn.btn-warning.ms-2(href=`${prefixadmin}/questionbanks`)
+        i.bi.bi-arrow-left
+        |  Quay lại

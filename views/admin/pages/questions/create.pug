@@ -1,0 +1,139 @@
+extends ../../layout/default2.pug
+
+block page-title
+  h2 🟢 Thêm câu hỏi mới
+
+block content
+  form(action=`${prefixadmin}/questions/create`, method="POST", enctype="multipart/form-data")
+
+    .mb-3
+      label(for="gradeSubjectId") Lớp - Môn
+      select.form-select#gradeSubjectId(name="gradeSubjectId" required)
+        option(value="") Chọn lớp - môn
+        each gs in gradeSubjects
+          - const subjectName = gs.subjectId ? gs.subjectId.subjectName : 'Không rõ'
+          - const gradeName = gs.gradeId ? gs.gradeId.gradeName : 'Không rõ'
+          option(value=gs._id)= `${subjectName} - ${gradeName}`
+
+
+    .mb-3
+      label(for="questionText") Nội dung câu hỏi
+      textarea.form-control(name="questionText" rows="3" required)
+    
+    .mb-3
+      label Ảnh câu hỏi (nếu có)
+      input.form-control(type="file" name="questionImage" accept="image/*")
+
+
+    .mb-3
+      label(for="questionType") Loại câu hỏi
+      select.form-select#questionType(name="questionType" required)
+        option(value="multiple_choice") Trắc nghiệm
+        option(value="true_false") Đúng / Sai
+        option(value="short_answer") Trả lời ngắn
+
+
+    .mc-options
+      .mb-2
+        label Đáp án A
+        input.form-control(type="text" name="optionA")
+        input.form-control.mt-1(type="file" name="optionAImage" accept="image/*")
+      .mb-2
+        label Đáp án B
+        input.form-control(type="text" name="optionB")
+        input.form-control.mt-1(type="file" name="optionBImage" accept="image/*")
+      .mb-2
+        label Đáp án C
+        input.form-control(type="text" name="optionC")
+        input.form-control.mt-1(type="file" name="optionCImage" accept="image/*")
+      .mb-2
+        label Đáp án D
+        input.form-control(type="text" name="optionD")
+        input.form-control.mt-1(type="file" name="optionDImage" accept="image/*")
+
+
+    .tf-options
+      each val, i in [1,2,3,4]
+        .mb-2
+          label Câu #{val}
+          input.form-control(type="text" name=`subQuestionText${i}` placeholder="Nhập nội dung mệnh đề nhỏ")
+          input.form-control.mt-1(type="file" name=`subQuestionImage${i}` accept="image/*")
+          select.form-select.mt-1(name=`subQuestionIsTrue${i}`)
+            option(value="true") Đúng
+            option(value="false") Sai
+
+
+    .mb-3
+      label(for="correctAnswer") Đáp án đúng (nếu có)
+      input.form-control(type="text" name="correctAnswer")
+
+    .mb-3
+      label(for="lessonId") Bài học
+      select.form-select#lessonId(name="lessonId" required)
+        option(value="") Chọn bài học
+
+
+    .mb-3
+      label(for="mucDo") Mức độ
+      select.form-select(name="mucDo" required)
+        option(value="Nhận biết") Nhận biết
+        option(value="Thông hiểu") Thông hiểu
+        option(value="Vận dụng") Vận dụng
+        option(value="Vận dụng cao") Vận dụng cao
+
+    // ===== ĐIỂM =====
+    .mb-3
+      label(for="score") Điểm
+      input.form-control(type="number" name="score" value="1" min="0.5" step="0.5")
+
+
+    .mb-3
+      label(for="tags") Thẻ chủ đề
+      input.form-control(type="text" name="tags" placeholder="Ví dụ: Toán, Đại số")
+    .mb-3
+      label(for="packageLevel") Gói câu hỏi
+      select.form-select(name="packageLevel" required)
+        option(value="free" selected) Free
+        option(value="pro") Pro
+        option(value="vip") VIP
+
+
+    button.btn.btn-success(type="submit") Lưu câu hỏi
+    a.btn.btn-secondary.ms-2(href=`${prefixadmin}/questions`) Hủy
+
+
+  script.
+    const typeSelect = document.getElementById('questionType');
+    const mcOptions = document.querySelector('.mc-options');
+    const tfOptions = document.querySelector('.tf-options');
+    const gradeSubjectSelect = document.getElementById('gradeSubjectId');
+    const lessonSelect = document.getElementById('lessonId');
+
+
+    function toggleOptions() {
+      mcOptions.style.display = typeSelect.value === 'multiple_choice' ? 'block' : 'none';
+      tfOptions.style.display = typeSelect.value === 'true_false' ? 'block' : 'none';
+    }
+    typeSelect.addEventListener('change', toggleOptions);
+    toggleOptions();
+
+    gradeSubjectSelect.addEventListener('change', async function() {
+      const gradeSubjectId = this.value;
+      lessonSelect.innerHTML = '<option value="">Chọn bài học</option>'; 
+
+      if (!gradeSubjectId) return;
+
+      try {
+        const res = await fetch(`/admin/lessons/${gradeSubjectId}`);
+        const lessons = await res.json();
+
+        lessons.forEach(lesson => {
+          const option = document.createElement('option');
+          option.value = lesson._id;
+          option.textContent = lesson.name || 'Không rõ';
+          lessonSelect.appendChild(option);
+        });
+      } catch (err) {
+        console.error('Lỗi khi lấy bài học:', err);
+      }
+    });

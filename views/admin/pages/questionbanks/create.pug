@@ -1,0 +1,79 @@
+extends ../../layout/default2.pug
+
+block page-title
+  h2 ➕ Thêm Ngân hàng Câu hỏi
+
+block content
+  form(action=`${prefixadmin}/questionbanks/create` method="POST")
+    .mb-3
+      label.form-label Tên ngân hàng
+      input.form-control(type="text" name="name" required)
+
+    .mb-3
+      label.form-label Lớp - Môn
+      select.form-select(name="gradeSubjectId" id="gradeSelect" required)
+        option(value="") Chọn lớp - môn
+        each gs in gradeSubjects
+          option(value=gs._id)= `${gs.subjectId.subjectName} - ${gs.gradeId.gradeName}`
+    .mb-3
+      label(for="packageLevel") Gói câu hỏi
+      select.form-select(name="packageLevel" id="packageLevel" required)
+        option(value="free" selected) Free
+        option(value="pro") Pro
+        option(value="vip") VIP
+
+    .mb-4
+      label.form-label Chọn câu hỏi
+      #question-list(style="background-color:#f9f9f9; border-radius:10px; padding:15px;")
+        p.text-muted.text-center Chọn lớp - môn để tải danh sách câu hỏi...
+
+    button.btn.btn-primary(type="submit") Lưu
+    a.btn.btn-secondary.ms-2(href=`${prefixadmin}/questionbanks`) Quay lại
+
+  script.
+    const gradeSelect = document.getElementById('gradeSelect');
+    const packageSelect = document.getElementById('packageLevel');
+    const questionList = document.getElementById('question-list');
+
+    const fetchQuestions = async () => {
+      const gradeId = gradeSelect.value;
+      const packageLevel = packageSelect.value;
+      if (!gradeId) return;
+
+      const res = await fetch(`/admin/questionbanks/questions/byGrade/${gradeId}?packageLevel=${packageLevel}`);
+      const data = await res.json();
+
+      questionList.innerHTML = '';
+
+      if (!data || (!data.tracNghiem.length && !data.dungSai.length && !data.tuLuan.length)) {
+        questionList.innerHTML = '<p class="text-danger text-center">Không có câu hỏi nào thuộc lớp - môn và gói này.</p>';
+        return;
+      }
+
+      const renderSection = (title, questions) => `
+        <div class="mb-4 border rounded p-3" style="background:white; box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+          <h5 class="text-primary mb-3">${title}</h5>
+          <div style="max-height: 250px; overflow-y: auto; padding-right:10px;">
+            ${
+              questions.length
+                ? questions.map(q => `
+                  <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" name="questionIds" value="${q._id}" id="q_${q._id}">
+                    <label class="form-check-label" for="q_${q._id}">${q.questionText}</label>
+                  </div>
+                `).join('')
+                : '<p class="text-muted">Không có câu hỏi</p>'
+            }
+          </div>
+        </div>
+      `;
+
+      questionList.innerHTML = `
+        ${renderSection('📝 Câu hỏi Trắc nghiệm', data.tracNghiem)}
+        ${renderSection('✅ Câu hỏi Đúng/Sai', data.dungSai)}
+        ${renderSection('✍️ Câu hỏi Tự luận', data.tuLuan)}
+      `;
+    };
+
+    gradeSelect.addEventListener('change', fetchQuestions);
+    packageSelect.addEventListener('change', fetchQuestions);

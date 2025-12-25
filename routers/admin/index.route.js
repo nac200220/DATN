@@ -1,0 +1,30 @@
+const controller = require("../../controllers/admin/adminmenu.controller");
+const userRouter = require("./user.route.js");
+const gradeRouter = require("./grade.route.js");
+const subjectRouter = require("./subject.route.js");
+const questionRouter = require("./question.route.js");
+const questionbankRouter = require("./questionbank.route.js");
+const examRouter = require("./exam.route.js");
+const resultRouter = require("./result.route.js");
+const lessonRouter = require("./lesson.route.js");
+const statsRouter = require("./stats.route.js");
+const adminmenuRouter = require("./adminmenu.route.js");
+const profileRouter = require("./profile.route.js");
+const systemconfig = require("../../config/system");
+const { requireLogin } = require("../../middlewares/auth.js");
+
+module.exports = (app) => {
+  const PATH = systemconfig.prefixAdmin;
+  app.use(PATH, requireLogin, controller.loadAdminMenu);
+  app.use(PATH + "/users", userRouter);
+  app.use(PATH + "/grades", gradeRouter);
+  app.use(PATH + "/subjects", subjectRouter);
+  app.use(PATH + "/questions", questionRouter);
+  app.use(PATH + "/questionbanks", questionbankRouter);
+  app.use(PATH + "/exams", examRouter);
+  app.use(PATH + "/results", resultRouter);
+  app.use(PATH + "/lessons", lessonRouter);
+  app.use(PATH + "/stats", statsRouter);
+  app.use(PATH + "/adminmenu", adminmenuRouter);
+  app.use(PATH + "/profile", profileRouter);
+};

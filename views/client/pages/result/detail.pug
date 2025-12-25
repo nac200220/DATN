@@ -1,0 +1,95 @@
+extends ../../layout/default.pug
+
+block content
+  .container-xxl.py-5
+    .container
+      .card.shadow-lg.border-0.rounded-4.p-4
+        h3.text-center.text-primary.mb-3= exam.examName
+        p.text-center.text-muted.mb-1 
+          b Thời gian làm bài: 
+          | #{exam.duration} phút
+
+        - const totalScore = examResult.details.reduce((sum, q) => sum + (q.scoreObtained || 0), 0)
+        - const maxScore = examResult.details.reduce((sum, q) => sum + (q.score || 0), 0)
+        - const scoreThang10 = ((totalScore / maxScore) * 10).toFixed(2)
+        .text-center.mb-4
+          h4.text-primary Tổng điểm: #{totalScore} / #{maxScore} 
+          h5.text-secondary Thang 10: #{scoreThang10} / 10
+
+        // ---- Các câu hỏi
+        if examResult.details && examResult.details.length
+          h5.text-primary.mt-4.mb-2.bi.bi-list-ol Câu hỏi trắc nghiệm
+          each q, i in examResult.details
+            if q.questionType === 'multiple_choice'
+              .mb-4
+                h6
+                  if q.scoreObtained === q.score
+                    span.text-success #{i + 1}. #{q.questionText} (#{q.score} điểm) (+#{q.scoreObtained} điểm)
+                  else
+                    span.text-danger #{i + 1}. #{q.questionText} (#{q.score} điểm) (+#{q.scoreObtained} điểm)        
+                each opt, idx in q.options
+                  .form-check
+                    input.form-check-input(
+                      type="radio",
+                      name=`${q.questionId}`,
+                      value=opt.text,
+                      id=`${q.questionId}_${idx}`,
+                      checked=(q.userAnswer === opt.text),
+                      disabled=true
+                    )
+                    label.form-check-label(for=`${q.questionId}_${idx}`)= `${String.fromCharCode(65 + idx)}. ${opt.text}`
+                if q.scoreObtained !== q.score
+                  p.text-info Đáp án đúng: #{q.correctAnswer}
+
+        h5.text-primary.mt-4.mb-2.bi.bi-check2-square Câu hỏi Đúng / Sai
+        each q, i in examResult.details
+          if q.questionType === 'true_false'
+            .mb-4
+              h6
+                if q.scoreObtained === q.score
+                  span.text-success #{i + 1}. #{q.questionText} (#{q.score} điểm) (+#{q.scoreObtained} điểm)
+                else
+                  span.text-danger #{i + 1}. #{q.questionText} (#{q.score} điểm) (+#{q.scoreObtained} điểm)
+              each sub, j in q.subDetails
+                .ms-3.mb-2
+                  p.mb-1 #{String.fromCharCode(97 + j)}. #{sub.text}
+                  .form-check.form-check-inline
+                    input.form-check-input(
+                      type="radio",
+                      name=`${sub.subQuestionId}`,
+                      value="true",
+                      checked=(sub.userAnswer === 'true'),
+                      disabled=true
+                    )
+                    label.form-check-label(for=`${sub.subQuestionId}_t`) Đúng
+                  .form-check.form-check-inline
+                    input.form-check-input(
+                      type="radio",
+                      name=`${sub.subQuestionId}`,
+                      value="false",
+                      checked=(sub.userAnswer === 'false'),
+                      disabled=true
+                    )
+                    label.form-check-label(for=`${sub.subQuestionId}_f`) Sai
+              if q.scoreObtained !== q.score
+                p.text-info Đáp án đúng: #{q.subDetails.map(s => s.correctAnswer).join(", ")}
+
+        h5.text-primary.mt-4.mb-2.bi.bi-pencil-square Câu hỏi trả lời ngắn
+        each q, i in examResult.details
+          if q.questionType === 'short_answer'
+            .mb-3
+              h6
+                if q.scoreObtained === q.score
+                  span.text-success #{i + 1}. #{q.questionText} (#{q.score} điểm) (+#{q.scoreObtained} điểm)
+                else
+                  span.text-danger #{i + 1}. #{q.questionText} (#{q.score} điểm) (+#{q.scoreObtained} điểm)
+              input.form-control(
+                type="text",
+                value=q.userAnswer || '',
+                readonly=true
+              )
+              if q.scoreObtained !== q.score
+                p.text-info Đáp án đúng: #{q.correctAnswer}
+
+        .text-center.mt-4
+          a.btn.btn-warning(href='/client/results') Quay lại

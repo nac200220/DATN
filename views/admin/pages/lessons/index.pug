@@ -1,0 +1,132 @@
+extends ../../layout/default2.pug
+
+block page-title
+  h2.text-primary
+    i.bi.bi-journal-text.me-2
+    | Danh sách Bài học
+
+block content
+  a.btn.btn-success.mb-3(href=`${prefixadmin}/lessons/create`)
+    i.bi.bi-plus-circle.me-1
+    | Thêm bài học
+
+  form#filterForm(method="GET")
+    .card.mb-4.shadow-sm
+      .card-header.bg-primary.text-white.py-2
+        strong Bộ lọc bài học
+
+      .card-body
+        .row.g-3.align-items-end
+
+          .col-md-4
+            label.form-label.fw-semibold.mb-2 Lớp - Môn
+            select.form-select(name="gradeSubjectId")
+              option(value="") Tất cả
+              each gs in gradeSubjects
+                - var gradeName = gs.gradeId ? gs.gradeId.gradeName : ''
+                - var subjectName = gs.subjectId ? gs.subjectId.subjectName : ''
+                option(
+                  value=gs._id
+                  selected=(gradeSubjectId == gs._id.toString())
+                ) #{gradeName} - #{subjectName}
+
+          .col-md-4
+            label.form-label.fw-semibold.mb-2 Tìm theo tên bài học
+            .input-group
+              span.input-group-text
+                i.bi.bi-search
+              input.form-control(
+                type="text"
+                name="search"
+                placeholder="Nhập tên bài học..."
+                value=search
+              )
+
+          .col-md-4.d-flex.align-items-end.gap-2
+            button.btn.btn-primary.flex-fill(type="submit")
+              i.bi.bi-search.me-1
+              | Tìm
+            button#resetFilter.btn.btn-secondary.flex-fill(type="button")
+              i.bi.bi-x-circle.me-1
+              | Xóa lọc
+
+  table.table.table-bordered.table-hover
+    thead.table-primary
+      tr
+        th(style="width:60px") STT
+        th Lớp - Môn
+        th Tên bài học
+        th Ghi chú
+        th(style="width:120px") Hành động
+
+    tbody
+      if lessons.length
+        each lesson, index in lessons
+          tr
+            td.text-center #{(currentPage - 1) * limit + index + 1}
+            td
+              - var gradeName = lesson.gradeSubjectId?.gradeId?.gradeName || ''
+              - var subjectName = lesson.gradeSubjectId?.subjectId?.subjectName || ''
+              | #{gradeName} - #{subjectName}
+            td #{lesson.name}
+            td #{lesson.description}
+            td.text-center
+              a.btn.btn-sm.btn-primary.me-1(
+                href=`${prefixadmin}/lessons/edit/${lesson._id}`
+                title="Sửa"
+              )
+                i.bi.bi-pencil
+              a.btn.btn-sm.btn-danger(
+                href="javascript:void(0)"
+                onclick=`confirmDelete('${lesson._id}')`
+                title="Xóa"
+              )
+                i.bi.bi-trash
+      else
+        tr
+          td(colspan="5").text-center.text-muted Không có bài học nào
+
+  if totalPages > 1
+    nav.mt-4
+      ul.pagination.justify-content-center
+
+        li.page-item(class=currentPage === 1 ? 'disabled' : '')
+          a.page-link(
+            href=`?page=${currentPage - 1}&search=${search}&gradeSubjectId=${gradeSubjectId}`
+          )
+            i.bi.bi-chevron-left
+
+        each p in [...Array(totalPages).keys()]
+          - const pageNum = p + 1
+          li.page-item(class=pageNum === currentPage ? 'active' : '')
+            a.page-link(
+              href=`?page=${pageNum}&search=${search}&gradeSubjectId=${gradeSubjectId}`
+            ) #{pageNum}
+
+        li.page-item(class=currentPage === totalPages ? 'disabled' : '')
+          a.page-link(
+            href=`?page=${currentPage + 1}&search=${search}&gradeSubjectId=${gradeSubjectId}`
+          )
+            i.bi.bi-chevron-right
+
+
+  script(src="https://cdn.jsdelivr.net/npm/sweetalert2@11")
+  script.
+    function confirmDelete(id) {
+      Swal.fire({
+        title: 'Bạn có chắc muốn xóa?',
+        text: "Hành động này không thể hoàn tác!",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Có, xóa!',
+        cancelButtonText: 'Hủy'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          window.location.href = `/admin/lessons/delete/${id}`;
+        }
+      })
+    }
+
+    document.getElementById('resetFilter').addEventListener('click', function () {
+      window.location.href = window.location.pathname;
+    });

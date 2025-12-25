@@ -1,0 +1,154 @@
+extends ../../layout/default2.pug
+
+block page-title
+  h2.text-primary Danh sách Môn học
+
+block content
+  .d-flex.justify-content-start.mb-3
+    a.btn.btn-success(href=`${prefixadmin}/subjects/create`)
+      i.bi.bi-file-earmark-plus.me-2
+      | Thêm Môn học
+
+  .card.mb-4.shadow-sm
+    .card-header.bg-primary.text-white.py-2
+      strong Bộ lọc môn học
+
+    .card-body
+      form(method="GET")
+        .row.g-3.align-items-end
+
+          // ===== TÌM KIẾM =====
+          .col-md-4
+            label.form-label(for="search") Tìm kiếm môn học
+            input#search.form-control(
+              type="text"
+              name="search"
+              placeholder="Nhập tên môn học..."
+              value=search || ''
+            )
+
+          // ===== LỌC THEO LỚP =====
+          .col-md-4
+            label.form-label(for="grade") Lọc theo lớp
+            select#grade.form-select(name="grade")
+              option(value="") Tất cả lớp
+              each g in grades
+                option(
+                  value=g.gradeName
+                  selected=(grade === g.gradeName)
+                ) #{g.gradeName}
+
+          // ===== NÚT =====
+          .col-md-2.d-grid
+            button.btn.btn-primary(type="submit")
+              i.bi.bi-search.me-1
+              | Lọc
+
+          .col-md-2.d-grid
+            button#resetFilter.btn.btn-secondary.flex-fill(type="button")
+              i.bi.bi-x-circle.me-1
+              | Xóa lọc
+
+
+  table.table.table-bordered.table-hover
+    thead.table-primary
+      tr.text-center
+        th #
+        th Tên môn học
+        th Lớp
+        th Mô tả
+        th Biểu tượng
+        th Trạng thái
+        th Chức năng
+
+    tbody
+      each subject, idx in subjects
+        tr
+          td.text-center #{(currentPage - 1) * 5 + idx + 1}
+
+          td #{subject.subjectName}
+
+          td.text-center
+            if subject.grades && subject.grades.length
+              each grade in subject.grades
+                span.badge.bg-primary.me-1 #{grade}
+            else
+              span.text-muted (Chưa có lớp)
+
+          td #{subject.description || '—'}
+
+          td.text-center
+            if subject.icon
+              i(class=`bi ${subject.icon}` style="font-size: 26px;")
+            else
+              span.text-muted Không có
+
+          td.text-center
+            if subject.deleted
+              span.badge.bg-danger Đã xóa
+            else
+              span.badge.bg-success Hoạt động
+
+          td.text-center
+            a.btn.btn-primary.btn-sm(
+              href=`${prefixadmin}/subjects/edit/${subject._id}`
+            )
+              i.bi.bi-pencil
+            a.btn.btn-danger.btn-sm.ms-1(
+              href="javascript:void(0)"
+              onclick=`confirmDelete('${subject._id}')`
+            )
+              i.bi.bi-trash
+
+  if totalPages > 1
+    nav.mt-4
+      ul.pagination.justify-content-center
+
+        li.page-item(class=(currentPage === 1 ? 'disabled' : ''))
+          a.page-link(
+            href=`?page=${currentPage-1}&search=${search || ''}&grade=${grade || ''}`
+          )
+            i.bi.bi-chevron-left
+
+
+        - for(let i = 1; i <= totalPages; i++)
+          li.page-item(class=(currentPage === i ? 'active' : ''))
+            a.page-link(
+              href=`?page=${i}&search=${search || ''}&grade=${grade || ''}`
+            ) #{i}
+
+
+        li.page-item(class=(currentPage === totalPages ? 'disabled' : ''))
+          a.page-link(
+            href=`?page=${currentPage+1}&search=${search || ''}&grade=${grade || ''}`
+          )
+            i.bi.bi-chevron-right
+
+  script(src="https://cdn.jsdelivr.net/npm/sweetalert2@11")
+  script.
+    function confirmDelete(id) {
+      Swal.fire({
+        title: 'Bạn có chắc muốn xóa?',
+        text: "Hành động này không thể hoàn tác!",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Có, xóa!',
+        cancelButtonText: 'Hủy'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          window.location.href = `subjects/delete/${id}`;
+        }
+      })
+    }
+
+    // Reset filter
+    //- document.getElementById('resetFilter').addEventListener('click', function() {
+    //-   document.getElementById('search').value = '';
+    //-   document.getElementById('grade').value = '';
+    //-   this.form.submit();
+    //- });
+    document.getElementById('resetFilter').addEventListener('click', function() {
+      window.location.href = window.location.pathname;
+    });

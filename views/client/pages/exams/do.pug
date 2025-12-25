@@ -1,0 +1,150 @@
+extends ../../layout/default.pug
+
+block banner
+  .container-fluid.bg-primary.py-5.mb-4.page-header
+    .container.text-center
+      h1.display-5.text-white.animated.fadeInDown Làm bài thi
+      p.text-white-50.mt-2 Hãy hoàn thành bài thi trong thời gian quy định.
+
+block content
+  .container-xxl.py-5
+    .container
+      .row
+        .col-lg-9
+          .card.shadow-lg.border-0.rounded-4.p-4
+            h3.text-center.text-primary.mb-3= exam.examName
+            p.text-center.text-muted.mb-1 
+              b Thời gian làm bài: 
+              | #{exam.duration} phút
+            //-h5.text-danger.text-center#timer(data-duration=exam.duration)
+
+            form(action=`/client/exams/submit/${exam._id}` method="POST" id="examForm")
+              input(type="hidden" name="examResultId" value=examResultId)
+
+              each q, i in examResult.details
+                if q.questionType === 'multiple_choice'
+                  .mb-4(id=`question_${i}`)
+                    h6.text-dark #{i + 1}. #{q.questionText}
+                    each opt, idx in q.options
+                      .form-check
+                        input.form-check-input(
+                          type="radio",
+                          name=`${q.questionId}`,
+                          value=opt.text,
+                          data-question-index=i
+                        )
+                        label.form-check-label= `${String.fromCharCode(65 + idx)}. ${opt.text}`
+
+              each q, i in examResult.details
+                if q.questionType === 'true_false'
+                  .mb-4(id=`question_${i}`)
+                    h6.text-dark #{i + 1}. #{q.questionText}
+                    each sub, j in q.subDetails
+                      .ms-3.mb-2
+                        p.mb-1 #{String.fromCharCode(97 + j)}. #{sub.text}
+                        .form-check.form-check-inline
+                          input.form-check-input(
+                            type="radio",
+                            name=`${sub.subQuestionId}`,
+                            value="true",
+                            data-question-index=i
+                          )
+                          label.form-check-label Đúng
+                        .form-check.form-check-inline
+                          input.form-check-input(
+                            type="radio",
+                            name=`${sub.subQuestionId}`,
+                            value="false",
+                            data-question-index=i
+                          )
+                          label.form-check-label Sai
+
+              each q, i in examResult.details
+                if q.questionType === 'short_answer'
+                  .mb-3(id=`question_${i}`)
+                    h6.text-dark #{i + 1}. #{q.questionText}
+                    textarea.form-control(
+                      name=q.questionId,
+                      data-question-index=i,
+                      rows="4"
+                      placeholder="Nhập câu trả lời..."
+                    )
+
+              .text-center.mt-4
+                button.btn.btn-success.btn-lg.rounded-pill(type="submit" id="submitBtn")
+                  i.bi.bi-check-circle.me-2
+                  | Nộp bài
+
+        .col-lg-3
+          .position-sticky(style="top:90px")
+            .card.p-3.shadow-sm
+              h5.text-danger.text-center.mb-3#timer(data-duration=exam.duration)
+              h5.mb-3 Danh sách câu hỏi
+              .row.g-2
+                each q, i in examResult.details
+                  .col-4
+                    button.btn.btn-outline-primary.question-btn.w-100(
+                      type="button"
+                      data-target=`question_${i}`
+                      id=`nav_q${i}`
+                    ) #{i + 1}
+
+  script.
+    const timerDisplay = document.getElementById('timer');
+    let duration = parseInt(timerDisplay.dataset.duration) * 60;
+    const interval = setInterval(() => {
+      const minutes = Math.floor(duration / 60);
+      const seconds = duration % 60;
+      timerDisplay.textContent =
+        `⏰ Còn lại: ${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+      if (duration <= 0) {
+        clearInterval(interval);
+        document.getElementById("submitBtn").click(); 
+      }
+      duration--;
+    }, 1000);
+
+    document.getElementById("examForm").addEventListener("submit", function () {
+      document.getElementById("submitBtn").disabled = true;
+    });
+
+    const navbar = document.querySelector('.navbar');
+    const offset = navbar ? navbar.offsetHeight + 50 : 80;
+
+    document.querySelectorAll(".question-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = document.getElementById(btn.dataset.target);
+        if (!target) return;
+
+        const rect = target.getBoundingClientRect();
+        const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+        const top = rect.top + scrollTop - offset;
+
+        window.scrollTo({
+          top: top,
+          behavior: "smooth"
+        });
+      });
+    });
+
+    function markAnswered(qIndex) {
+      const navBtn = document.getElementById("nav_q" + qIndex);
+      if(navBtn){
+        navBtn.classList.remove("btn-outline-primary");
+        navBtn.classList.add("btn-success");
+      }
+    }
+
+    document.querySelectorAll("input[type='radio']").forEach(r => {
+      r.addEventListener("change", () => {
+        markAnswered(r.dataset.questionIndex);
+      });
+    });
+
+    document.querySelectorAll("input[type='text']").forEach(t => {
+      t.addEventListener("input", () => {
+        if (t.value.trim() !== "")
+          markAnswered(t.dataset.questionIndex);
+      });
+    });
+

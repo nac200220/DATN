@@ -1,0 +1,138 @@
+extends ../../layout/default2.pug
+
+block page-title
+  h2 ➕ Thêm Bài Thi
+
+block content
+  form(action=`${prefixadmin}/exams/create` method="POST")
+    .mb-3
+      label.form-label Tên bài thi
+      input.form-control(type="text" name="examName" required)
+
+    .mb-3
+      label.form-label Lớp - Môn
+      select.form-select(name="gradeSubjectId" id="gradeSelect" required)
+        option(value="") Chọn lớp - môn
+        each gs in gradeSubjects
+          option(value=gs._id)= `${gs.gradeId.gradeName} - ${gs.subjectId.subjectName}`
+    .mb-3
+      label.form-label Gói bài thi
+      select.form-select(
+        name="packageLevel"
+        id="packageSelect"
+        required
+      )
+        option(value="") Chọn gói
+        option(value="free") Free
+        option(value="pro") Pro
+        option(value="vip") VIP
+
+    .mb-3
+      label.form-label Bộ câu hỏi
+      select.form-select(name="questionBankId" id="questionBankSelect" required disabled)
+        option(value="") Chọn lớp - môn trước
+
+    //- .mb-3
+    //-   label.form-label Người tạo
+    //-   select.form-select(name="createdBy" required)
+    //-     option(value="") Chọn người tạo
+    //-     each u in users
+    //-       option(value=u._id)= u.fullName
+
+    .mb-3
+      label.form-label Thời gian thi (phút)
+      input.form-control(type="number" name="duration" min="1" required)
+
+    .row
+      .col-md-4
+        label.form-label Số câu trắc nghiệm
+        input.form-control(type="number" name="numMultipleChoice" min="0" value="0")
+      .col-md-4
+        label.form-label Số câu đúng/sai
+        input.form-control(type="number" name="numTrueFalse" min="0" value="0")
+      .col-md-4
+        label.form-label Số câu trả lời ngắn
+        input.form-control(type="number" name="numShortAnswer" min="0" value="0")
+
+    .row.mt-3
+      .col-md-4
+        h5 Trắc nghiệm theo mức độ
+        label.form-label Nhận biết
+        input.form-control(type="number" name="mcLevels_nhanbiet" min="0" value="0")
+        label.form-label Thông hiểu
+        input.form-control(type="number" name="mcLevels_thonghieu" min="0" value="0")
+        label.form-label Vận dụng
+        input.form-control(type="number" name="mcLevels_vandung" min="0" value="0")
+        label.form-label Vận dụng cao
+        input.form-control(type="number" name="mcLevels_vandunghcao" min="0" value="0")
+
+      .col-md-4
+        h5 Đúng / Sai theo mức độ
+        label.form-label Nhận biết
+        input.form-control(type="number" name="tfLevels_nhanbiet" min="0" value="0")
+        label.form-label Thông hiểu
+        input.form-control(type="number" name="tfLevels_thonghieu" min="0" value="0")
+        label.form-label Vận dụng
+        input.form-control(type="number" name="tfLevels_vandung" min="0" value="0")
+        label.form-label Vận dụng cao
+        input.form-control(type="number" name="tfLevels_vandunghcao" min="0" value="0")
+
+      .col-md-4
+        h5 Trả lời ngắn theo mức độ
+        label.form-label Nhận biết
+        input.form-control(type="number" name="saLevels_nhanbiet" min="0" value="0")
+        label.form-label Thông hiểu
+        input.form-control(type="number" name="saLevels_thonghieu" min="0" value="0")
+        label.form-label Vận dụng
+        input.form-control(type="number" name="saLevels_vandung" min="0" value="0")
+        label.form-label Vận dụng cao
+        input.form-control(type="number" name="saLevels_vandunghcao" min="0" value="0")
+
+    button.btn.btn-primary.mt-3(type="submit") Lưu
+    a.btn.btn-secondary.ms-2.mt-3(href=`${prefixadmin}/exams`) Quay lại
+  script.
+    const gradeSelect = document.getElementById("gradeSelect");
+    const packageSelect = document.getElementById("packageSelect");
+    const bankSelect = document.getElementById("questionBankSelect");
+
+    async function loadQuestionBanks() {
+      const gradeSubjectId = gradeSelect.value;
+      const packageLevel = packageSelect.value;
+
+      bankSelect.innerHTML = '<option value="">Đang tải...</option>';
+      bankSelect.disabled = true;
+
+      if (!gradeSubjectId || !packageLevel) {
+        bankSelect.innerHTML = '<option value="">Chọn lớp - môn và gói trước</option>';
+        return;
+      }
+
+      try {
+        const res = await fetch(
+          `/admin/exams/by-grade-and-package?gradeSubjectId=${gradeSubjectId}&packageLevel=${packageLevel}`
+        );
+
+        const data = await res.json();
+
+        if (!data.length) {
+          bankSelect.innerHTML = '<option value="">Không có bộ câu hỏi phù hợp</option>';
+          return;
+        }
+
+        bankSelect.innerHTML = '<option value="">Chọn bộ câu hỏi</option>';
+        data.forEach(qb => {
+          const opt = document.createElement("option");
+          opt.value = qb._id;
+          opt.textContent = qb.name;
+          bankSelect.appendChild(opt);
+        });
+
+        bankSelect.disabled = false;
+      } catch (err) {
+        console.error("Lỗi khi tải bộ câu hỏi:", err);
+        bankSelect.innerHTML = '<option value="">Lỗi khi tải dữ liệu</option>';
+      }
+    }
+
+    gradeSelect.addEventListener("change", loadQuestionBanks);
+    packageSelect.addEventListener("change", loadQuestionBanks);
